@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GameDrop — Drop the link. Launch the game.</title>
+  <meta name="description" content="GameDrop is a calm, local Windows downloader that turns magnet links and direct downloads into installed, ready-to-play games. Review first, honest progress, no account. Powered by G-Kit.">
+  <meta name="theme-color" content="#08090d">
+  <meta property="og:title" content="GameDrop — Drop the link. Launch the game.">
+  <meta property="og:description" content="Magnet and direct downloads for Windows with review-first links, auto installation, runtime checks and honest progress. Powered by G-Kit.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/img/og-card.png">
+  <link rel="icon" href="assets/img/gamedrop.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/img/gamedrop-tile.png">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+
+  <!-- ============ SVG SPRITE ============ -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17.5v1.75A1.75 1.75 0 0 0 5.75 21h12.5A1.75 1.75 0 0 0 20 19.25V17.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a.6.6 0 0 0 .92.5l11.2-7.2a.6.6 0 0 0 0-1l-11.2-7.2a.6.6 0 0 0-.92.5Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.5a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.2 1.2M14 10.5a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.2-1.2"/></symbol>
+    <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4H5ZM5 8h4m6 0h4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.8v5.4c0 4.3 2.8 7.8 7 9.8 4.2-2 7-5.5 7-9.8V5.8L12 3Z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 8.5 4.7L12 12.4 3.5 7.7 12 3Zm-8.5 8.4L12 16.1l8.5-4.7M3.5 15.7 12 20.4l8.5-4.7"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.6"/><rect x="10" y="10" width="4" height="4" rx=".6"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2.5 5 13.2h5.6L10 21.5l8.2-10.9h-5.7L13 2.5Z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.2A1.7 1.7 0 0 1 5.2 5.5h4.1l2 2.3h7.5a1.7 1.7 0 0 1 1.7 1.7v7.8a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7V7.2Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.6A1.6 1.6 0 0 0 13.9 5H6.6A1.6 1.6 0 0 0 5 6.6v7.3a1.6 1.6 0 0 0 1.6 1.6h1.9"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-8 8M10 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V14"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 0 0 5.9 6.6L4 8.5M4 4v4.5h4.5M4 12.5a8 8 0 0 0 14.1 4.9L20 15.5M20 20v-4.5h-4.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 19.5h18L12 4Z"/><path d="M12 10v4.2M12 17.1v.2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.9v.2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5m0 0-6 6m6-6 6 6"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16.5a8.5 8.5 0 1 1 16 0"/><path d="m12 14 4-4.5"/><circle cx="12" cy="15" r="1.4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2.6"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9.2h17M6.8 7.1h.2M9.4 7.1h.2"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 8 4.2v9.6L12 21l-8-4.2V7.2L12 3Zm-8 4.2 8 4.2 8-4.2M12 11.4V21"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m7.5 9.5 3 2.5-3 2.5M12.5 15h4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M4 12h4l2.2-6 4 12 2.1-6H20"/></symbol>
+  </svg>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="GameDrop home">
+        <img class="brand-tile" src="assets/img/gamedrop-tile.png" width="36" height="36" alt="">
+        <span class="brand-text">
+          <span class="brand-name">GameDrop</span>
+          <span class="brand-sub">powered by G-Kit</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+        <a href="#how" data-nav>How it works</a>
+        <a href="#features" data-nav>Features</a>
+        <a href="#inside" data-nav>Inside the app</a>
+        <a href="#download" data-nav>Download</a>
+        <a href="#faq" data-nav>FAQ</a>
+        <a class="nav-download-mobile" href="#download">Download v0.2.0</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="version-pill" title="Current release"><span class="dot"></span>v0.2.0</span>
+        <a class="btn btn-primary btn-sm header-cta" href="#download">
+          <svg class="icon"><use href="#i-download"/></svg><span>Download</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">
+          <svg class="icon icon-menu"><use href="#i-menu"/></svg>
+          <svg class="icon icon-close"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-grid"></div>
+        <div class="hero-glow glow-a"></div>
+        <div class="hero-glow glow-b"></div>
+        <canvas id="emberCanvas"></canvas>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow" data-reveal>
+            <span class="eyebrow-dot"></span>Magnet + direct downloader for Windows
+            <span class="eyebrow-sep">/</span>
+            <span class="eyebrow-gkit">powered by G-Kit</span>
+          </p>
+          <h1 data-reveal style="--d:.06s">
+            Drop the link.<br>
+            <span class="title-grad">Launch the game.</span>
+          </h1>
+          <p class="lede" data-reveal style="--d:.12s">
+            GameDrop turns magnet links and direct downloads into installed, ready-to-play
+            games — with a review step first, live progress you can trust, and no account in sight.
+          </p>
+          <div class="hero-actions" data-reveal style="--d:.18s">
+            <a class="btn btn-primary btn-lg" href="#download">
+              <svg class="icon"><use href="#i-download"/></svg>
+              <span class="btn-stack">
+                <span class="btn-title">Download for Windows</span>
+                <span class="btn-sub">Portable ZIP · 4.58 MiB · v0.2.0</span>
+              </span>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="#inside">
+              <span class="btn-play"><svg class="icon"><use href="#i-play"/></svg></span>
+              <span>See it in action</span>
+            </a>
+          </div>
+          <ul class="hero-facts" data-reveal style="--d:.24s">
+            <li><svg class="icon"><use href="#i-check"/></svg>Windows 7 SP1 – 11</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>.NET Framework 4.8</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>Free · No account · No ads</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" id="heroVisual" data-reveal style="--d:.2s">
+          <div class="hv-stage" id="hvStage">
+            <div class="hv-glow" aria-hidden="true"></div>
+            <div class="hv-card hv-back" aria-hidden="true">
+              <img src="assets/img/shot-about.png" width="1600" height="1025" alt="">
+            </div>
+            <figure class="hv-card hv-front">
+              <div class="hv-tag"><span class="dot"></span>Actual app · v0.2.0</div>
+              <img src="assets/img/shot-transfers.png" width="1600" height="1025" alt="The GameDrop main window showing the Transfers tab with the GameDrop logo tile and the message No transfers yet.">
+            </figure>
+
+            <div class="float-card fc-magnet" data-float="1">
+              <div class="fc-head">
+                <span class="fc-label">Magnet handler</span>
+                <span class="fc-state"><span class="dot"></span>On</span>
+              </div>
+              <p class="fc-title">Open magnet links in GameDrop</p>
+              <div class="fc-switch-row" aria-hidden="true">
+                <span class="mini-switch on"><i></i></span>
+                <span>Registered for your Windows account</span>
+              </div>
+            </div>
+
+            <div class="float-card fc-install" data-float="2">
+              <div class="fc-head">
+                <span class="fc-label">Installation</span>
+                <span class="fc-pct" data-install-pct>74%</span>
+              </div>
+              <p class="fc-title">Unpacking game files</p>
+              <div class="fc-progress"><span data-install-bar style="width:74%"></span></div>
+              <div class="fc-meta"><span>64.2 MB/s</span><span>ETA 0:42</span></div>
+              <div class="fc-badge"><svg class="icon"><use href="#i-shield"/></svg>UAC approved once · helper waiting</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a class="hero-scroll" href="#how" aria-label="Scroll to how it works">
+        <span>Scroll to explore</span><i aria-hidden="true"></i>
+      </a>
+    </section>
+
+    <!-- ============ TICKER ============ -->
+    <div class="ticker" aria-label="GameDrop capabilities">
+      <div class="ticker-track" id="tickerTrack">
+        <ul class="ticker-group">
+          <li>Magnet hand-off in one switch</li>
+          <li>Review before anything downloads</li>
+          <li>Direct downloads resume from disk</li>
+          <li>Auto installation approved once</li>
+          <li>Runtime dependencies checked</li>
+          <li>Live extraction progress</li>
+          <li>24-hour download schedule</li>
+          <li>Honest ETA &amp; stall reassurance</li>
+          <li>Close guard during installs</li>
+          <li>Serverless update checks</li>
+          <li>Local files · No account</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============ STATS ============ -->
+    <section class="stats" aria-label="GameDrop at a glance">
+      <div class="container stats-grid">
+        <div class="stat" data-reveal>
+          <div class="stat-num"><span data-count="0">0</span></div>
+          <div class="stat-label">Accounts, sign-ins or subscriptions</div>
+        </div>
+        <div class="stat" data-reveal style="--d:.08s">
+          <div class="stat-num"><span data-count="0">0</span></div>
+          <div class="stat-label">Ads, trackers or telemetry</div>
+        </div>
+        <div class="stat" data-reveal style="--d:.16s">
+          <div class="stat-num"><span data-count="1">1</span></div>
+          <div class="stat-label">UAC prompt per installation — required by Windows</div>
+        </div>
+        <div class="stat" data-reveal style="--d:.24s">
+          <div class="stat-num"><span data-count="2">2</span><em>link types</em></div>
+          <div class="stat-label">Magnet links and direct HTTP(S) files, one queue</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="section how" id="how">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">// How it works</p>
+          <h2>From link to launch,<br>without the guesswork.</h2>
+          <p class="section-sub">Four clear steps. You stay in control of what downloads, where it lands, and when the installer runs.</p>
+        </div>
+
+        <div class="workflow" data-reveal style="--d:.08s" id="workflow">
+          <div class="workflow-steps" role="tablist" aria-label="How GameDrop works" aria-orientation="vertical">
+            <button class="step is-active" type="button" role="tab" id="step-tab-1" aria-controls="step-panel-1" aria-selected="true" data-step="1">
+              <span class="step-index">01</span>
+              <span class="step-body">
+                <span class="step-title">Drop a link</span>
+                <span class="step-short">Click a magnet on a game site, paste one, or add a direct link.</span>
+              </span>
+              <span class="step-progress" aria-hidden="true"><i></i></span>
+            </button>
+            <button class="step" type="button" role="tab" id="step-tab-2" aria-controls="step-panel-2" aria-selected="false" data-step="2" tabindex="-1">
+              <span class="step-index">02</span>
+              <span class="step-body">
+                <span class="step-title">Review before you commit</span>
+                <span class="step-short">See the name, size, file tree, folder and free space first.</span>
+              </span>
+              <span class="step-progress" aria-hidden="true"><i></i></span>
+            </button>
+            <button class="step" type="button" role="tab" id="step-tab-3" aria-controls="step-panel-3" aria-selected="false" data-step="3" tabindex="-1">
+              <span class="step-index">03</span>
+              <span class="step-body">
+                <span class="step-title">Download calmly</span>
+                <span class="step-short">Pause, resume, schedule — with speed and ETA you can read.</span>
+              </span>
+              <span class="step-progress" aria-hidden="true"><i></i></span>
+            </button>
+            <button class="step" type="button" role="tab" id="step-tab-4" aria-controls="step-panel-4" aria-selected="false" data-step="4" tabindex="-1">
+              <span class="step-index">04</span>
+              <span class="step-body">
+                <span class="step-title">Install, then play</span>
+                <span class="step-short">Missing runtimes go in first, then the game. Play from the library.</span>
+              </span>
+              <span class="step-progress" aria-hidden="true"><i></i></span>
+            </button>
+          </div>
+
+          <div class="workflow-stage">
+            <div class="stage-glow" aria-hidden="true"></div>
+            <div class="stage-label"><span class="dot"></span><span id="stageLabel">Step 01 — Link intake</span></div>
+
+            <!-- Panel 1 -->
+            <div class="step-panel is-active" id="step-panel-1" role="tabpanel" aria-labelledby="step-tab-1" data-panel="1">
+              <h3>One place for every link</h3>
+              <p>Click a <code>magnet:</code> link on a game site and it opens straight in GameDrop. Or press <kbd>Ctrl</kbd>+<kbd>N</kbd> and paste a magnet or a direct <code>http(s)</code> link. GameDrop runs as a single instance, so links from your browser land in the window that&rsquo;s already open.</p>
+              <div class="mock mock-link" aria-hidden="true">
+                <div class="mock-label">Add magnet or direct link</div>
+                <div class="mock-input">
+                  <svg class="icon"><use href="#i-link"/></svg>
+                  <span class="mock-typed" id="typedLink">magnet:?xt=urn:btih:9f2c</span><span class="caret"></span>
+                  <span class="mock-keys"><kbd>Ctrl</kbd><kbd>N</kbd></span>
+                </div>
+                <div class="mock-row">
+                  <span class="mock-hint">Paste from clipboard</span>
+                  <span class="mock-btn">Review link</span>
+                </div>
+              </div>
+              <ul class="panel-points">
+                <li><svg class="icon"><use href="#i-check"/></svg>Magnet links, direct links or both in the same queue</li>
+                <li><svg class="icon"><use href="#i-check"/></svg>Command line magnets are forwarded to the running window</li>
+              </ul>
+            </div>
+
+            <!-- Panel 2 -->
+            <div class="step-panel" id="step-panel-2" role="tabpanel" aria-labelledby="step-tab-2" data-panel="2" hidden>
+              <h3>Nothing touches disk until you say so</h3>
+              <p>For a torrent, GameDrop resolves metadata from the swarm or the local cache and lists the files. For a direct link, it reads only the response headers — never the body — to preview the resolved name and size. Check the files you want, pick a folder, confirm free space, then press <strong>Start download</strong>.</p>
+              <div class="mock mock-files" aria-hidden="true">
+                <div class="mock-files-head">
+                  <span class="mf-name">Game.Repack</span><span class="mf-size">18.4 GB</span>
+                </div>
+                <div class="mf-row"><span class="mf-check on"></span><span class="mf-icon"></span><span class="mf-text">setup.exe</span><span class="mf-size">3.2 MB</span></div>
+                <div class="mf-row"><span class="mf-check on"></span><span class="mf-icon"></span><span class="mf-text">fg-01.bin</span><span class="mf-size">9.1 GB</span></div>
+                <div class="mf-row"><span class="mf-check on"></span><span class="mf-icon"></span><span class="mf-text">fg-02.bin</span><span class="mf-size">6.4 GB</span></div>
+                <div class="mf-row muted"><span class="mf-check"></span><span class="mf-icon"></span><span class="mf-text">bonus-artbook.zip</span><span class="mf-size">820 MB</span></div>
+                <div class="mf-foot">
+                  <span><svg class="icon"><use href="#i-folder"/></svg>E:\GameDrop Downloads</span>
+                  <span class="mf-space">412 GB free</span>
+                </div>
+              </div>
+              <ul class="panel-points">
+                <li><svg class="icon"><use href="#i-check"/></svg>Per-file selection for torrents</li>
+                <li><svg class="icon"><use href="#i-check"/></svg>Free-space check before a byte is written</li>
+              </ul>
+            </div>
+
+            <!-- Panel 3 -->
+            <div class="step-panel" id="step-panel-3" role="tabpanel" aria-labelledby="step-tab-3" data-panel="3" hidden>
+              <h3>Transfers you can walk away from</h3>
+              <p>Pause or resume only the transfer you picked. Paused games stay paused across restarts without opening connections. Direct downloads keep their partial file and ask the server for the rest with a Range request next time. Turn on the schedule and GameDrop parks transfers outside your window instead of forgetting them.</p>
+              <div class="mock mock-transfer" aria-hidden="true">
+                <div class="mt-head">
+                  <span class="mt-name">Pixel Odyssey</span>
+                  <span class="mt-chip">Downloading</span>
+                </div>
+                <div class="mt-bar"><span></span></div>
+                <div class="mt-meta">
+                  <span><b>62.4%</b> · 11.5 GB of 18.4 GB</span>
+                  <span>18.6 MB/s · ETA 02:14</span>
+                </div>
+                <div class="mt-foot">
+                  <span class="mt-pill"><svg class="icon"><use href="#i-pause"/></svg>Pause</span>
+                  <span class="mt-pill ghost"><svg class="icon"><use href="#i-folder"/></svg>Open folder</span>
+                  <span class="mt-peers">24 seeds · 6 peers</span>
+                </div>
+              </div>
+              <ul class="panel-points">
+                <li><svg class="icon"><use href="#i-check"/></svg>Slow-speed diagnosis relative to your own learned speed</li>
+                <li><svg class="icon"><use href="#i-check"/></svg>Closing while only downloading is always safe</li>
+              </ul>
+            </div>
+
+            <!-- Panel 4 -->
+            <div class="step-panel" id="step-panel-4" role="tabpanel" aria-labelledby="step-tab-4" data-panel="4" hidden>
+              <h3>Approved once. Installed the moment files land.</h3>
+              <p>With Auto installation on, GameDrop collects the install folder, runtime choices and UAC consent when the download starts. The helper waits and begins the instant the transfer finishes — no second prompt. Missing runtimes install first, then the game. Once it&rsquo;s installed, the card shows <strong>Play</strong>.</p>
+              <div class="mock mock-install" aria-hidden="true">
+                <div class="mi-head">
+                  <span class="mi-name">Pixel Odyssey</span>
+                  <span class="mi-pct">74%</span>
+                </div>
+                <div class="mi-bar"><span></span></div>
+                <div class="mi-meta"><span>Extracting game files</span><span>64.2 MB/s · ETA 0:42</span></div>
+                <div class="mi-steps">
+                  <span class="done"><svg class="icon"><use href="#i-check"/></svg>DirectX — already on this PC</span>
+                  <span class="done"><svg class="icon"><use href="#i-check"/></svg>Visual C++ — installed</span>
+                  <span class="active"><span class="mi-spin"></span>Installing game files</span>
+                </div>
+              </div>
+              <ul class="panel-points">
+                <li><svg class="icon"><use href="#i-check"/></svg>One UAC prompt per installation — Windows requires it</li>
+                <li><svg class="icon"><use href="#i-check"/></svg>Cancel anytime; install again later from the card</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURES BENTO ============ -->
+    <section class="section features" id="features">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">// Feature set</p>
+          <h2>Built for the boring parts<br>of PC gaming.</h2>
+          <p class="section-sub">The download, the wait, the runtime checks, the installer — handled with honest feedback and a quiet interface that stays out of your way.</p>
+        </div>
+
+        <div class="bento">
+          <!-- Magnet switch -->
+          <article class="card card-magnet span-7 glow-card" data-reveal>
+            <div class="card-head">
+              <span class="card-icon"><svg class="icon"><use href="#i-magnet"/></svg></span>
+              <span class="card-tag">Magnet links</span>
+            </div>
+            <h3>Magnet links, claimed with one switch</h3>
+            <p>Turn it on and GameDrop registers the per-user <code>magnet:</code> handler and becomes the Windows default directly — no administrator rights, no Settings detour, no helper app. Turn it off and only GameDrop&rsquo;s own keys are removed. If another app takes the default back, one press of <strong>Use GameDrop</strong> reclaims it.</p>
+            <div class="demo demo-magnet" id="magnetDemo">
+              <div class="demo-top">
+                <div class="demo-title-row">
+                  <button class="switch is-on" id="magnetSwitch" type="button" role="switch" aria-checked="true" aria-label="Demo switch for magnet link handling"><span></span></button>
+                  <span class="demo-title">Open magnet links in GameDrop</span>
+                </div>
+                <span class="status-chip is-on" id="magnetChip"><span class="dot"></span>Default handler</span>
+              </div>
+              <div class="demo-console">
+                <div class="console-row"><span class="c-key">status</span><span class="c-val" id="magnetStatus">On — magnet links open in GameDrop for review.</span></div>
+                <div class="console-row"><span class="c-key">writes</span><span class="c-val">HKCU · UrlAssociations\magnet\UserChoiceLatest + UserChoice</span></div>
+                <div class="console-row"><span class="c-key">admin</span><span class="c-val">Not required · per-user registration only</span></div>
+              </div>
+              <div class="demo-foot">
+                <span class="demo-note">Interactive demo.</span> Fresh installs start with magnet handling on; change it any time in Settings → Magnet links.
+              </div>
+            </div>
+          </article>
+
+          <!-- Direct resume -->
+          <article class="card card-resume span-5" data-reveal style="--d:.08s">
+            <div class="card-head">
+              <span class="card-icon"><svg class="icon"><use href="#i-refresh"/></svg></span>
+              <span class="card-tag">Direct downloads</span>
+            </div>
+            <h3>Resume from the bytes already on disk</h3>
+            <p>Direct <code>http(s)</code> files stream into <code>&lt;name&gt;.gamedrop.part</code> beside the final destination. Pausing, closing or losing the connection keeps what&rsquo;s written, then resumes with a Range request — up to four retries on a dropped body. If the server ignores Range, the partial restarts cleanly.</p>
+            <div class="demo demo-resume" aria-hidden="true">
+              <div class="dr-file">
+                <span class="dr-dot"></span>
+                <span class="dr-name">game-setup-1.4.bin<em>.gamedrop.part</em></span>
+                <span class="dr-pct" data-resume-pct>83%</span>
+              </div>
+              <div class="dr-bar"><span data-resume-bar></span></div>
+              <div class="dr-request"><span class="req-method">GET</span><span class="req-range">Range: bytes=73400320-</span><span class="req-code">206</span></div>
+              <div class="dr-meta"><span>Resumed from 70.0 MB</span><span>Names sanitised before writing</span></div>
+            </div>
+          </article>
+
+          <!-- Runtime dependencies -->
+          <article class="card card-deps span-7" data-reveal>
+            <div class="card-head">
+              <span class="card-icon"><svg class="icon"><use href="#i-cpu"/></svg></span>
+              <span class="card-tag">Runtime dependencies</span>
+            </div>
+            <h3>Checked before the game installer runs</h3>
+            <p>GameDrop scans installers and repack folders for explicit, versioned DirectX, Visual C++ (2005–2022, x86/x64) and .NET Framework (3.5–4.8) requirements; FitGirl repacks also report their list. A generic mention never counts. Only missing, allowed packages are fetched from Microsoft, signature-verified and installed silently first — and a failed runtime stops the job before the game.</p>
+            <div class="demo demo-deps" id="depsDemo">
+              <div class="deps-head">
+                <span class="deps-title">Runtime checks</span>
+                <button class="mini-btn" id="depsReplay" type="button"><svg class="icon"><use href="#i-refresh"/></svg>Replay check</button>
+              </div>
+              <div class="dep-row" data-dep="0">
+                <span class="dep-name">DirectX End-User Runtime (June 2010)</span>
+                <span class="dep-bar"><i></i></span>
+                <span class="dep-status">Queued</span>
+              </div>
+              <div class="dep-row" data-dep="1">
+                <span class="dep-name">Visual C++ 2015–2022 (x64)</span>
+                <span class="dep-bar"><i></i></span>
+                <span class="dep-status">Checking</span>
+              </div>
+              <div class="dep-row" data-dep="2">
+                <span class="dep-name">.NET Framework 4.8</span>
+                <span class="dep-bar"><i></i></span>
+                <span class="dep-status">Checking</span>
+              </div>
+              <div class="deps-result" id="depsResult">Checking this PC…</div>
+            </div>
+          </article>
+
+          <!-- Install engine -->
+          <article class="card card-engine span-5" data-reveal style="--d:.08s">
+            <div class="card-head">
+              <span class="card-icon"><svg class="icon"><use href="#i-layers"/></svg></span>
+              <span class="card-tag">Install engine</span>
+            </div>
+            <h3>Real extraction progress, not a guess</h3>
+            <p>FitGirl repacks install through the bundled <code>arc-unpack</code> 1.0.15 engine, which reports live extraction jobs, speed and ETA. Verification bytes never inflate the bar. Other Inno Setup installers — and FitGirl repacks when the engine is missing — fall back to a silent Inno Setup run with estimated progress.</p>
+            <div class="demo demo-engine" aria-hidden="true">
+              <div class="de-row">
+                <div class="de-head"><span>arc-unpack · live extraction</span><em>74.2%</em></div>
+                <div class="de-bar live"><span></span></div>
+                <div class="de-meta">Extracting fg-02.bin · 64.2 MB/s · ETA 0:42</div>
+              </div>
+              <div class="de-row">
+                <div class="de-head"><span>Inno Setup · estimated fallback</span><em>41.8%</em></div>
+                <div class="de-bar est"><span></span></div>
+                <div class="de-meta">Installing… · progress stays determinate and always moving</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Schedule -->
+          <article class="card card-schedule span-6" data-reveal>
+            <div class="card-head">
+              <span class="card-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
+              <span class="card-tag">Download schedule</span>
+            </div>
+            <h3>A 24-hour window that fits your day</h3>
+            <p>Off by default. Turn it on and set an optional start and stop time in 24-hour <code>HH:mm</code>. A start time holds new, resumed and restored downloads until the window opens; a stop time parks running transfers and resumes them later. Overnight windows wrap past midnight — and a manual Pause always wins.</p>
+            <div class="demo demo-schedule" id="scheduleDemo">
+              <div class="sched-top">
+                <span class="sched-rule" id="schedRule">Allowed 01:00 – 06:00 · same day</span>
+                <span class="sched-badge is-on"><span class="dot"></span>Scheduled</span>
+              </div>
+              <div class="sched-track" id="schedTrack" aria-hidden="true">
+                <div class="sched-window" id="schedWindow"></div>
+                <div class="sched-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+              </div>
+              <div class="sched-inputs">
+                <label class="sched-field">
+                  <span>Start <em>optional</em></span>
+                  <input type="range" id="schedStart" min="0" max="1410" step="30" value="60" aria-label="Schedule start time">
+                  <output id="schedStartOut">01:00</output>
+                </label>
+                <label class="sched-field">
+                  <span>Stop <em>optional</em></span>
+                  <input type="range" id="schedStop" min="0" max="1410" step="30" value="360" aria-label="Schedule stop time">
+                  <output id="schedStopOut">06:00</output>
+                </label>
+              </div>
+              <div class="demo-foot"><span class="demo-note">Interactive demo.</span> Times use your PC&rsquo;s local clock; invalid text shows an inline error and keeps the saved value.</div>
+            </div>
+          </article>
+
+          <!-- ETA honesty -->
+          <article class="card card-eta span-6" data-reveal style="--d:.08s">
+            <div class="card-head">
+              <span class="card-icon"><svg class="icon"><use href="#i-gauge"/></svg></span>
+              <span class="card-tag">Honest feedback</span>
+            </div>
+            <h3>An ETA that doesn&rsquo;t panic — or lie</h3>
+            <p>A momentary dip can&rsquo;t turn the installer&rsquo;s ETA into &ldquo;85 days&rdquo;. Implausible jumps are ignored while the previous countdown keeps running; only a sustained slowdown is adopted. If writing pauses for 30 seconds, the ETA becomes <strong>Still working…</strong> with a short reassurance. For transfers, &ldquo;slow&rdquo; is judged against your own learned connection speed.</p>
+            <div class="demo demo-eta" id="etaDemo">
+              <div class="eta-graph">
+                <svg viewBox="0 0 420 120" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="etaFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#ff4752" stop-opacity=".28"/>
+                      <stop offset="1" stop-color="#ff4752" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <g class="grid-lines">
+                    <line x1="0" y1="30" x2="420" y2="30"/><line x1="0" y1="60" x2="420" y2="60"/><line x1="0" y1="90" x2="420" y2="90"/>
+                  </g>
+                  <path class="eta-area" d="M0,74 C30,70 45,78 70,72 S110,66 140,70 S175,62 205,66 S240,60 270,64 S305,58 335,62 S380,56 420,60 L420,120 L0,120 Z" fill="url(#etaFill)"/>
+                  <path class="eta-raw" d="M0,74 L28,70 L44,24 L58,76 L86,68 L102,104 L118,70 L150,64 L170,34 L186,68 L214,62 L244,90 L260,64 L292,60 L318,26 L334,62 L366,58 L392,82 L420,60"/>
+                  <path class="eta-smooth" d="M0,74 C30,70 45,78 70,72 S110,66 140,70 S175,62 205,66 S240,60 270,64 S305,58 335,62 S380,56 420,60"/>
+                  <circle class="eta-dot" cx="420" cy="60" r="4"/>
+                </svg>
+                <div class="eta-legend">
+                  <span><i class="lg-smooth"></i>GameDrop ETA</span>
+                  <span><i class="lg-raw"></i>Raw installer jumps</span>
+                </div>
+              </div>
+              <div class="eta-readout" id="etaReadout">
+                <div class="eta-readout-main">
+                  <span class="eta-label" id="etaLabel">Remaining</span>
+                  <span class="eta-value" id="etaValue">12:40</span>
+                </div>
+                <div class="eta-reassure" id="etaReassure">A dip was ignored — the countdown keeps running.</div>
+              </div>
+              <button class="mini-btn eta-btn" id="etaStall" type="button"><svg class="icon"><use href="#i-alert"/></svg>Simulate a 30-second stall</button>
+            </div>
+          </article>
+
+          <!-- Auto installation -->
+          <article class="card span-4" data-reveal>
+            <div class="card-head">
+              <span class="card-icon"><svg class="icon"><use href="#i-bolt"/></svg></span>
+              <span class="card-tag">Auto installation</span>
+            </div>
+            <h3>Approved once. Installed on completion.</h3>
+            <p>With Auto installation on, GameDrop asks for the folder, runtime choices and UAC consent when a download starts. The approved helper waits and begins the moment files are complete — one consent, no second prompt. Switch it off and finished downloads wait in Downloaded files until you press <strong>Install</strong>.</p>
+            <div class="demo demo-auto" aria-hidden="true">
+              <div class="auto-step"><span class="auto-num">1</span><span><b>Download starts</b><em>Choose folder &amp; runtimes, approve UAC once</em></span></div>
+              <div class="auto-step"><span class="auto-num">2</span><span><b>Helper waits</b><em>Files stream in; nothing is installed yet</em></span></div>
+              <div class="auto-step"><span class="auto-num">3</span><span><b>Files complete</b><em>Installation begins automatically</em></span></div>
+            </div>
+          </article>
+
+          <!-- Close guard -->
+          <article class="card span-4" data-reveal style="--d:.08s">
+            <div class="card-head">
+              <span class="card-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+              <span class="card-tag">Closing safety</span>
+            </div>
+            <h3>Closing mid-install asks first</h3>
+            <p>Closing while only downloading is always safe — unfinished transfers continue where they left off. During a queued or running install, an in-window card explains the elevated helper is still writing and offers <strong>Keep installing</strong> or <strong>Close anyway</strong>. Windows shutdown and logoff are never blocked.</p>
+            <div class="demo demo-guard" aria-hidden="true">
+              <div class="guard-title"><svg class="icon"><use href="#i-alert"/></svg>Installation in progress</div>
+              <p>Closing now can corrupt the install because the helper keeps writing in the background.</p>
+              <div class="guard-actions">
+                <span class="guard-btn primary">Keep installing</span>
+                <span class="guard-btn">Close anyway</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Local data -->
+          <article class="card span-4" data-reveal style="--d:.16s">
+            <div class="card-head">
+              <span class="card-icon"><svg class="icon"><use href="#i-lock"/></svg></span>
+              <span class="card-tag">Privacy</span>
+            </div>
+            <h3>Local files. No account. No noise.</h3>
+            <p>Settings, queue, library, logs and caches are plain files in <code>%LOCALAPPDATA%\GameDrop</code> (override with <code>GAMEDROP_DATA_DIR</code>). Settings → About &amp; privacy shows the logs GameDrop and its installers wrote and can clear them — downloads, installed games, settings and queue are never touched.</p>
+            <div class="demo demo-tree" aria-hidden="true">
+              <div class="tree-row"><span class="tree-folder">GameDrop\</span></div>
+              <div class="tree-row indent"><span>settings.json</span><em>preferences</em></div>
+              <div class="tree-row indent"><span>downloads.json</span><em>transfer queue</em></div>
+              <div class="tree-row indent"><span>downloaded.json</span><em>game library</em></div>
+              <div class="tree-row indent"><span>logs\</span><em>clearable</em></div>
+              <div class="tree-row indent"><span>torrent-cache\</span><em>metadata &amp; resume</em></div>
+            </div>
+          </article>
+
+          <!-- Updates -->
+          <article class="card card-updates span-12 glow-card" data-reveal>
+            <div class="updates-copy">
+              <div class="card-head">
+                <span class="card-icon"><svg class="icon"><use href="#i-spark"/></svg></span>
+                <span class="card-tag">Updates</span>
+              </div>
+              <h3>Serverless update checks</h3>
+              <p>Once at startup, GameDrop asks the public GitHub releases API whether a newer version exists and compares tags with the running build. If there is one, a slim banner above the workspace offers <strong>Download update</strong> or <strong>Open release page</strong>; Settings → About &amp; privacy has a manual <strong>Check for updates</strong>. No backend of ours sits in between — and if GitHub is unreachable or no release exists, nothing interrupts you.</p>
+            </div>
+            <div class="demo demo-update" aria-hidden="true">
+              <div class="up-banner">
+                <span class="up-icon"><svg class="icon"><use href="#i-download"/></svg></span>
+                <span class="up-text"><b>Update available</b><em>A newer GameDrop release is on GitHub.</em></span>
+                <span class="up-actions"><span class="guard-btn primary">Download update</span><span class="guard-btn">Later</span></span>
+              </div>
+              <div class="up-console">
+                <div class="console-row"><span class="c-key">endpoint</span><span class="c-val">api.github.com · latest release</span></div>
+                <div class="console-row"><span class="c-key">backend</span><span class="c-val">None · direct from your PC to GitHub</span></div>
+                <div class="console-row"><span class="c-key">quiet</span><span class="c-val">No banner when offline or up to date</span></div>
+              </div>
+              <div class="up-caption">Example banner — shown only when a newer release is actually published.</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INSIDE THE APP ============ -->
+    <section class="section inside" id="inside">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">// Inside the app</p>
+          <h2>Quiet chrome.<br>Serious tooling.</h2>
+          <p class="section-sub">Charcoal surfaces, one crimson accent and motion that explains instead of decorating. These are captures of the actual 0.2.0 build on a clean test profile.</p>
+        </div>
+
+        <div class="gallery" data-reveal style="--d:.08s" id="gallery">
+          <div class="gallery-tabs" role="tablist" aria-label="App screens">
+            <button class="g-tab is-active" type="button" role="tab" id="g-tab-1" aria-controls="g-panel-1" aria-selected="true" data-gallery="1">
+              <span class="g-idx">01</span>
+              <span class="g-copy"><span class="g-title">Transfers</span><span class="g-sub">One portal, two animated tabs</span></span>
+              <svg class="icon g-chev"><use href="#i-arrow"/></svg>
+            </button>
+            <button class="g-tab" type="button" role="tab" id="g-tab-2" aria-controls="g-panel-2" aria-selected="false" tabindex="-1" data-gallery="2">
+              <span class="g-idx">02</span>
+              <span class="g-copy"><span class="g-title">Auto installation</span><span class="g-sub">On means approved once. Off means your call.</span></span>
+              <svg class="icon g-chev"><use href="#i-arrow"/></svg>
+            </button>
+            <button class="g-tab" type="button" role="tab" id="g-tab-3" aria-controls="g-panel-3" aria-selected="false" tabindex="-1" data-gallery="3">
+              <span class="g-idx">03</span>
+              <span class="g-copy"><span class="g-title">Magnet links</span><span class="g-sub">Claim magnet: without leaving the app</span></span>
+              <svg class="icon g-chev"><use href="#i-arrow"/></svg>
+            </button>
+            <button class="g-tab" type="button" role="tab" id="g-tab-4" aria-controls="g-panel-4" aria-selected="false" tabindex="-1" data-gallery="4">
+              <span class="g-idx">04</span>
+              <span class="g-copy"><span class="g-title">Download schedule</span><span class="g-sub">An optional window, 24-hour clock</span></span>
+              <svg class="icon g-chev"><use href="#i-arrow"/></svg>
+            </button>
+            <button class="g-tab" type="button" role="tab" id="g-tab-5" aria-controls="g-panel-5" aria-selected="false" tabindex="-1" data-gallery="5">
+              <span class="g-idx">05</span>
+              <span class="g-copy"><span class="g-title">Download folder</span><span class="g-sub">Automatic, or a folder you choose</span></span>
+              <svg class="icon g-chev"><use href="#i-arrow"/></svg>
+            </button>
+            <button class="g-tab" type="button" role="tab" id="g-tab-6" aria-controls="g-panel-6" aria-selected="false" tabindex="-1" data-gallery="6">
+              <span class="g-idx">06</span>
+              <span class="g-copy"><span class="g-title">About &amp; privacy</span><span class="g-sub">Version, updates, local logs and clearing</span></span>
+              <svg class="icon g-chev"><use href="#i-arrow"/></svg>
+            </button>
+          </div>
+
+          <div class="gallery-stage">
+            <div class="g-frame">
+              <div class="g-corner tl" aria-hidden="true"></div>
+              <div class="g-corner tr" aria-hidden="true"></div>
+              <div class="g-corner bl" aria-hidden="true"></div>
+              <div class="g-corner br" aria-hidden="true"></div>
+
+              <div class="g-shot is-active" id="g-panel-1" role="tabpanel" aria-labelledby="g-tab-1" data-shot="1">
+                <img src="assets/img/shot-transfers.png" width="1600" height="1025" loading="lazy" alt="GameDrop main window on the Transfers tab with an empty transfer list and an Add magnet or link button.">
+                <div class="g-caption">
+                  <h3>Transfers: calm by default</h3>
+                  <p>The empty state keeps things quiet: press <strong>Add magnet or link</strong> (or <kbd>Ctrl</kbd>+<kbd>N</kbd>) and the transfer card appears. A two-column list and detail view then shows state, speed, ETA, peers, progress and per-file breakdown, with Pause, Resume, Remove, Open folder and Copy magnet in the detail pane.</p>
+                </div>
+              </div>
+              <div class="g-shot" id="g-panel-2" role="tabpanel" aria-labelledby="g-tab-2" data-shot="2" hidden>
+                <img src="assets/img/shot-auto-install.png" width="1600" height="1025" loading="lazy" alt="GameDrop Settings open on the Auto installation category with On selected and badges explaining install mode.">
+                <div class="g-caption">
+                  <h3>Auto installation: On or Off, clearly explained</h3>
+                  <p>On installs right after the download finishes, using the folder, runtimes and UAC consent collected when the download started. Off leaves games in Downloaded files until you press Install. Either way, detected DirectX, Visual C++ and .NET Framework requirements are installed silently first.</p>
+                </div>
+              </div>
+              <div class="g-shot" id="g-panel-3" role="tabpanel" aria-labelledby="g-tab-3" data-shot="3" hidden>
+                <img src="assets/img/shot-magnet.png" width="1600" height="1025" loading="lazy" alt="GameDrop Settings open on the Magnet links category showing the Open magnet links in GameDrop switch.">
+                <div class="g-caption">
+                  <h3>Magnet links: per-user, reversible</h3>
+                  <p>The switch registers the magnet handler for your Windows account and reports live status. If another app owns magnet links while it&rsquo;s on, a Use GameDrop button appears right here. Turning it off removes only GameDrop&rsquo;s own keys and leaves other clients alone.</p>
+                </div>
+              </div>
+              <div class="g-shot" id="g-panel-4" role="tabpanel" aria-labelledby="g-tab-4" data-shot="4" hidden>
+                <img src="assets/img/shot-schedule.png" width="1600" height="1025" loading="lazy" alt="GameDrop Settings open on the Download schedule category showing the schedule switch, optional start and stop times and current rule.">
+                <div class="g-caption">
+                  <h3>Download schedule: your hours, your call</h3>
+                  <p>Off by default, meaning downloads are never held back. Turn it on to unlock optional start and stop times. The page spells out the current rule in plain words and explains what happens to running and new transfers at each edge of the window.</p>
+                </div>
+              </div>
+              <div class="g-shot" id="g-panel-5" role="tabpanel" aria-labelledby="g-tab-5" data-shot="5" hidden>
+                <img src="assets/img/shot-download-folder.png" width="1600" height="1025" loading="lazy" alt="GameDrop Settings open on the Download folder category showing the automatic destination and choose folder button.">
+                <div class="g-caption">
+                  <h3>Download folder: automatic, or yours</h3>
+                  <p>Automatic uses your Downloads folder when its drive has at least 25 GB free; otherwise it picks the fixed drive with the most free space in a GameDrop Downloads folder. Prefer a specific drive? Choose a custom folder — existing downloads keep their saved locations.</p>
+                </div>
+              </div>
+              <div class="g-shot" id="g-panel-6" role="tabpanel" aria-labelledby="g-tab-6" data-shot="6" hidden>
+                <img src="assets/img/shot-about.png" width="1600" height="1025" loading="lazy" alt="GameDrop Settings open on the About and privacy category showing the logo tile, Version 0.2.0, Updates card, data summary and logs card.">
+                <div class="g-caption">
+                  <h3>About &amp; privacy: nothing hidden</h3>
+                  <p>Version and requirements, the manual Check for updates button, a plain summary of what stays on this PC, and the log files GameDrop and its installers wrote — with Clear all logs after an in-window confirmation. Downloads, installed games, settings and queue are left untouched.</p>
+                </div>
+              </div>
+            </div>
+            <p class="gallery-note"><svg class="icon"><use href="#i-info"/></svg>Captured from GameDrop 0.2.0 on a clean test profile. Settings save immediately as you change them — nothing here is a mock-up.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DOWNLOAD ============ -->
+    <section class="section download" id="download">
+      <div class="download-backdrop" aria-hidden="true">
+        <div class="dl-glow"></div>
+        <div class="dl-grid"></div>
+      </div>
+      <div class="container">
+        <div class="download-grid">
+          <div class="download-copy" data-reveal>
+            <p class="kicker">// Download</p>
+            <h2>Ready when<br>you are.</h2>
+            <p class="section-sub">One portable ZIP. Unzip it, run <code>GameDrop.exe</code>, and turn your next link into a finished install. No setup wizard, no account, no background service.</p>
+
+            <div class="download-actions">
+              <a class="btn btn-primary btn-xl" href="assets/downloads/GameDrop-0.2.0-portable.zip" download>
+                <svg class="icon"><use href="#i-download"/></svg>
+                <span class="btn-stack">
+                  <span class="btn-title">Download GameDrop 0.2.0</span>
+                  <span class="btn-sub">Portable ZIP · 4.58 MiB · 27 files</span>
+                </span>
+              </a>
+              <a class="btn btn-ghost btn-lg" href="assets/downloads/README.txt" target="_blank" rel="noopener">
+                <svg class="icon"><use href="#i-external"/></svg><span>Read the user guide</span>
+              </a>
+            </div>
+
+            <div class="quickstart" data-reveal style="--d:.1s">
+              <div class="qs-step">
+                <span class="qs-num">01</span>
+                <div><b>Unzip</b><span>Extract <code>GameDrop-0.2.0-portable.zip</code> anywhere you like.</span></div>
+              </div>
+              <div class="qs-step">
+                <span class="qs-num">02</span>
+                <div><b>Run <code>GameDrop.exe</code></b><span>No installation needed. Windows may ask you to confirm an unsigned app.</span></div>
+              </div>
+              <div class="qs-step">
+                <span class="qs-num">03</span>
+                <div><b>Drop a link</b><span>Click a magnet link or paste a direct link, review, then start.</span></div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="release-card" data-reveal style="--d:.12s" aria-label="Release details">
+            <div class="rc-head">
+              <div class="rc-brand">
+                <img src="assets/img/gamedrop-tile.png" width="44" height="44" alt="">
+                <div>
+                  <span class="rc-title">GameDrop 0.2.0</span>
+                  <span class="rc-sub">Portable release · Windows</span>
+                </div>
+              </div>
+              <span class="rc-badge">Stable</span>
+            </div>
+
+            <dl class="rc-rows">
+              <div><dt>File</dt><dd>GameDrop-0.2.0-portable.zip</dd></div>
+              <div><dt>Size</dt><dd>4,800,304 bytes <span class="muted">(4.58 MiB)</span></dd></div>
+              <div><dt>Unpacked</dt><dd>27 files · 10.59 MiB</dd></div>
+              <div><dt>Requirements</dt><dd>Windows 7 SP1 – 11 · .NET Framework 4.8</dd></div>
+              <div><dt>Install</dt><dd>Portable ZIP — unzip and run</dd></div>
+              <div><dt>Signing</dt><dd><span class="tag-warn">Unsigned build</span></dd></div>
+            </dl>
+
+            <div class="rc-hash">
+              <div class="rc-hash-head">
+                <span>SHA-256</span>
+                <button class="copy-btn" id="copyHash" type="button" data-hash="f3d64066d0b7947bbb72c0dde0f7b80042af48478f93fb58fcc1c9cdd6086a47">
+                  <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
+                </button>
+              </div>
+              <code class="hash-value" id="hashValue">f3d64066d0b7947bbb72c0dde0f7b80042af48478f93fb58fcc1c9cdd6086a47</code>
+              <p class="hash-note"><svg class="icon"><use href="#i-check"/></svg>Matches <code>SHA256SUMS.txt</code> in <code>artifacts\</code> of the build.</p>
+            </div>
+
+            <div class="rc-links">
+              <a href="assets/downloads/SHA256SUMS.txt" target="_blank" rel="noopener"><svg class="icon"><use href="#i-terminal"/></svg>SHA256SUMS.txt</a>
+              <a href="assets/downloads/README.txt" target="_blank" rel="noopener"><svg class="icon"><use href="#i-window"/></svg>README.txt</a>
+              <a href="assets/downloads/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener"><svg class="icon"><use href="#i-package"/></svg>Third-party notices</a>
+            </div>
+          </aside>
+        </div>
+
+        <div class="good-to-know" data-reveal style="--d:.08s">
+          <div class="gtn-head">
+            <span class="card-icon"><svg class="icon"><use href="#i-info"/></svg></span>
+            <h3>Good to know before you run it</h3>
+          </div>
+          <div class="gtn-grid">
+            <div class="gtn-item">
+              <b>Portable only in 0.2.0</b>
+              <p>This drop ships as a portable ZIP. There is no setup EXE, no background service and no registryRun key — unzip it and run it.</p>
+            </div>
+            <div class="gtn-item">
+              <b>Unsigned, so verify the hash</b>
+              <p>The 0.2.0 binaries are not code-signed yet. Windows SmartScreen may ask you to confirm before running; compare the SHA-256 above with the file you downloaded.</p>
+            </div>
+            <div class="gtn-item">
+              <b>One UAC prompt per installation</b>
+              <p>Windows requires administrator consent to install a game or a missing runtime. GameDrop shows it once per installation and cannot bypass it.</p>
+            </div>
+            <div class="gtn-item">
+              <b>Updates stay quiet until there&rsquo;s something to say</b>
+              <p>GameDrop checks the public GitHub releases API once at startup. No release published, no connection, or already up to date? Nothing interrupts you.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section faq" id="faq">
+      <div class="container faq-layout">
+        <div class="faq-intro" data-reveal>
+          <p class="kicker">// FAQ</p>
+          <h2>Questions,<br>answered plainly.</h2>
+          <p class="section-sub">Everything else lives in the user guide that ships inside the ZIP.</p>
+          <a class="btn btn-ghost" href="assets/downloads/README.txt" target="_blank" rel="noopener">
+            <svg class="icon"><use href="#i-window"/></svg><span>Open the user guide</span>
+          </a>
+        </div>
+
+        <div class="faq-list" data-reveal style="--d:.08s">
+          <div class="faq-item is-open">
+            <button class="faq-q" type="button" aria-expanded="true" aria-controls="faq-a1" id="faq-q1">
+              <span>Is GameDrop free? What&rsquo;s the catch?</span><i class="faq-plus" aria-hidden="true"></i>
+            </button>
+            <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1">
+              <div class="faq-a-inner"><p>GameDrop is free and runs entirely on your PC. There is no account, no subscription, no advertising and no telemetry. GameDrop is built on <strong>G-Kit</strong>, the design and engineering foundation behind its palette, motion language and brand mark — which is why the app says &ldquo;powered by G-Kit&rdquo;.</p></div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a2" id="faq-q2">
+              <span>Does GameDrop host, index or search for games?</span><i class="faq-plus" aria-hidden="true"></i>
+            </button>
+            <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2">
+              <div class="faq-a-inner"><p>No. GameDrop does not host, index or search for torrents or files. It only handles <code>magnet:</code> links you open and downloads you choose to add, and it has no catalogue or storefront. Make sure you have the right to download anything you add.</p></div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3">
+              <span>Which links can I give it?</span><i class="faq-plus" aria-hidden="true"></i>
+            </button>
+            <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3">
+              <div class="faq-a-inner"><p><code>magnet:</code> links and direct <code>http://</code> or <code>https://</code> file links. Click a magnet link in your browser, paste either kind into the Add link card (<kbd>Ctrl</kbd>+<kbd>N</kbd>), or pass a magnet on the command line. Torrent metadata resolves from the swarm or the local cache; direct links are previewed from response headers alone, without downloading the body.</p></div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4">
+              <span>Does GameDrop need administrator rights?</span><i class="faq-plus" aria-hidden="true"></i>
+            </button>
+            <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4">
+              <div class="faq-a-inner"><p>Not for downloading, scheduling, magnet handling or changing settings — all of that runs as your normal user account. Installing a game or a missing runtime needs one Windows administrator (UAC) consent prompt per installation, which Windows enforces and GameDrop cannot bypass. With Auto installation on, that consent is collected up front and reused when the download finishes, so there is no second prompt.</p></div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a5" id="faq-q5">
+              <span>How does it handle DirectX, Visual C++ and .NET Framework?</span><i class="faq-plus" aria-hidden="true"></i>
+            </button>
+            <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5">
+              <div class="faq-a-inner"><p>Before a game&rsquo;s own installer runs, GameDrop scans it and its folder for explicit, versioned DirectX, Visual C++ (2005 through 2022, x86 and x64) and .NET Framework (3.5 through 4.8) requirements; FitGirl repacks also report their runtime list from the bundled engine. GameDrop checks what&rsquo;s already on this PC, shows one row per requirement, downloads only the missing packages you allow from Microsoft into a local cache, verifies the Microsoft signature and installs them silently first. A failed runtime stops the job before the game installer starts.</p></div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a6" id="faq-q6">
+              <span>Which game installers work best?</span><i class="faq-plus" aria-hidden="true"></i>
+            </button>
+            <div class="faq-a" id="faq-a6" role="region" aria-labelledby="faq-q6">
+              <div class="faq-a-inner"><p>FitGirl repacks install through the bundled <code>arc-unpack</code> 1.0.15 engine (MIT / Apache-2.0), which reports live extraction jobs, percentage, speed and ETA — so the progress bar measures real unpacking. Other Inno Setup installers, and FitGirl repacks when the engine is missing, fall back to a silent Inno Setup run with estimated progress that keeps moving between updates. You can cancel a queued or running install at any time.</p></div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a7" id="faq-q7">
+              <span>Is it safe to close GameDrop while it&rsquo;s busy?</span><i class="faq-plus" aria-hidden="true"></i>
+            </button>
+            <div class="faq-a" id="faq-a7" role="region" aria-labelledby="faq-q7">
+              <div class="faq-a-inner"><p>While you&rsquo;re only downloading, yes. Finished files stay on this PC and unfinished transfers continue from where they left off next time; downloads you paused stay paused until you resume them. While an installation is queued or running, GameDrop shows an in-window card first: <strong>Keep installing</strong> leaves it running, and only <strong>Close anyway</strong> closes the app while the elevated helper keeps writing. Windows shutdown and logoff are never blocked.</p></div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a8" id="faq-q8">
+              <span>Where does GameDrop keep my data and logs?</span><i class="faq-plus" aria-hidden="true"></i>
+            </button>
+            <div class="faq-a" id="faq-a8" role="region" aria-labelledby="faq-q8">
+              <div class="faq-a-inner"><p>Everything is plain local files under <code>%LOCALAPPDATA%\GameDrop</code> — settings, transfer queue, downloaded library, logs and caches. Set <code>GAMEDROP_DATA_DIR</code> before launch to use another folder. Settings → About &amp; privacy shows the log count and size and can clear app and installer logs after a confirmation, leaving downloads, installed games, settings and queue untouched.</p></div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a9" id="faq-q9">
+              <span>Why might Windows warn me when I run it?</span><i class="faq-plus" aria-hidden="true"></i>
+            </button>
+            <div class="faq-a" id="faq-a9" role="region" aria-labelledby="faq-q9">
+              <div class="faq-a-inner"><p>The 0.2.0 binaries are not code-signed, so Windows SmartScreen may ask you to confirm before running <code>GameDrop.exe</code>. That&rsquo;s expected for an unsigned build: compare the SHA-256 shown on this page with the downloaded ZIP to make sure you have the exact file from this release.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CLOSING CTA ============ -->
+    <section class="closing" aria-label="Download GameDrop">
+      <div class="container closing-inner" data-reveal>
+        <div class="closing-brand">
+          <img src="assets/img/gamedrop-tile.png" width="64" height="64" alt="">
+          <div>
+            <h2>Your next install is one link away.</h2>
+            <p>Portable ZIP for Windows · 4.58 MiB · v0.2.0</p>
+          </div>
+        </div>
+        <div class="closing-actions">
+          <a class="btn btn-primary btn-lg" href="assets/downloads/GameDrop-0.2.0-portable.zip" download>
+            <svg class="icon"><use href="#i-download"/></svg><span>Download GameDrop</span>
+          </a>
+          <a class="btn btn-ghost btn-lg" href="#top"><svg class="icon"><use href="#i-arrow-up"/></svg><span>Back to top</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="GameDrop home">
+          <img class="brand-tile" src="assets/img/gamedrop-tile.png" width="40" height="40" alt="">
+          <span class="brand-text">
+            <span class="brand-name">GameDrop</span>
+            <span class="brand-sub">powered by G-Kit</span>
+          </span>
+        </a>
+        <p>A calm, local magnet and direct downloader for Windows that takes games from link to installed — with honest feedback and no account in sight.</p>
+      </div>
+
+      <nav class="footer-col" aria-label="Explore">
+        <h3>Explore</h3>
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#inside">Inside the app</a>
+        <a href="#download">Download</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Release files">
+        <h3>Release files</h3>
+        <a href="assets/downloads/GameDrop-0.2.0-portable.zip" download>Portable ZIP · v0.2.0</a>
+        <a href="assets/downloads/SHA256SUMS.txt" target="_blank" rel="noopener">SHA-256 checksum</a>
+        <a href="assets/downloads/README.txt" target="_blank" rel="noopener">User guide (README)</a>
+        <a href="assets/downloads/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Third-party notices</a>
+      </nav>
+
+      <div class="footer-col footer-meta">
+        <h3>Built on G-Kit</h3>
+        <p>GameDrop uses G-Kit for its design system, motion language and porcelain brand tile. One accent, quiet surfaces, motion that explains.</p>
+        <span class="footer-ver"><span class="dot"></span>Version 0.2.0 · Windows 7 SP1 – 11</span>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© 2026 GameDrop. GameDrop does not host, index or search for torrents; it only handles links you choose to open. Third-party components are credited in <a href="assets/downloads/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">THIRD-PARTY-NOTICES.txt</a>.</p>
+      <p class="footer-shortcuts"><kbd>Ctrl</kbd>+<kbd>N</kbd> add link&nbsp;&nbsp;·&nbsp;&nbsp;<kbd>Ctrl</kbd>+<kbd>,</kbd> settings&nbsp;&nbsp;·&nbsp;&nbsp;<kbd>Esc</kbd> close prompt</p>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" type="button" aria-label="Back to top">
+    <svg class="icon"><use href="#i-arrow-up"/></svg>
+  </button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>

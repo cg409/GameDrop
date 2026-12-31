@@ -1,0 +1,1431 @@
+<UserControl x:Class="GameDrop.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:GameDrop.App.Infrastructure"
+             Background="Transparent">
+    <UserControl.Resources>
+
+        <!-- ===================== Shared styles ===================== -->
+
+        <Style x:Key="SettingsCard" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Padding" Value="18,16" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+
+        <!-- The templates keep their small section labels in markup; the
+             compact layout below relies on the headings alone, so they stay
+             collapsed. -->
+        <Style x:Key="SettingsEyebrow" TargetType="TextBlock" BasedOn="{StaticResource EyebrowText}">
+            <Setter Property="Visibility" Value="Collapsed" />
+        </Style>
+
+        <Style x:Key="SettingsCardTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI" />
+            <Setter Property="FontSize" Value="14.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        </Style>
+
+        <Style x:Key="SettingsPageTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI" />
+            <Setter Property="FontSize" Value="21" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+
+        <Style x:Key="SettingsPageSubtitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="19" />
+            <Setter Property="MaxWidth" Value="680" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,5,0,0" />
+        </Style>
+
+        <Style x:Key="SettingsActionButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Height" Value="32" />
+        </Style>
+
+        <Style x:Key="PathSurface" TargetType="Border" BasedOn="{StaticResource InsetSurface}">
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+
+        <Style x:Key="SettingsChip" TargetType="Border" BasedOn="{StaticResource ChipBorder}">
+            <Setter Property="Background" Value="{StaticResource CardHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ChipNeutralBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="12,2,0,0" />
+        </Style>
+
+        <Style x:Key="SettingsChipText" TargetType="TextBlock" BasedOn="{StaticResource ChipText}">
+            <Setter Property="FontSize" Value="11.5" />
+        </Style>
+
+        <Style x:Key="InfoNote" TargetType="Border" BasedOn="{StaticResource InsetSurface}">
+            <Setter Property="Padding" Value="13,11" />
+        </Style>
+
+        <Style x:Key="SettingsNavItem" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Root"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                SnapsToDevicePixels="True">
+                            <Grid>
+                                <Border x:Name="SelectedLayer"
+                                        Background="{StaticResource NavSelectedSurfaceBrush}"
+                                        BorderBrush="{StaticResource NavSelectedBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Opacity="0" />
+                                <Border x:Name="AccentRail"
+                                        Width="3"
+                                        Height="18"
+                                        CornerRadius="1.5"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        Background="{StaticResource AccentBrush}"
+                                        Margin="-1,0,0,0"
+                                        Opacity="0" />
+                                <ContentPresenter Margin="8,7,8,7"
+                                                  HorizontalAlignment="Stretch"
+                                                  VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{StaticResource NavHoverSurfaceBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="SelectedLayer" Property="Opacity" Value="1" />
+                                <Setter TargetName="AccentRail" Property="Opacity" Value="1" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentRingBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ModeOption" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource ButtonBorderHoverBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentRingBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===================== Category pages ===================== -->
+
+        <!-- Download folder -->
+        <DataTemplate x:Key="SettingsFolderTemplate">
+            <StackPanel MaxWidth="820"
+                        HorizontalAlignment="Left"
+                        infra:EntranceMotion.Enabled="True"
+                        infra:EntranceMotion.Offset="12"
+                        infra:EntranceMotion.Duration="280">
+                <TextBlock Text="DOWNLOADS" Style="{StaticResource SettingsEyebrow}" />
+                <TextBlock Text="Download folder" Style="{StaticResource SettingsPageTitle}" />
+                <TextBlock Text="Choose where new downloads are saved. You can still pick a different folder from the add-link dialog."
+                           Style="{StaticResource SettingsPageSubtitle}" />
+
+                <Border Style="{StaticResource SettingsCard}" Margin="0,16,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="SAVE NEW DOWNLOADS TO"
+                                           Style="{StaticResource SettingsEyebrow}"
+                                           FontSize="10.5" />
+                                <TextBlock Text="Destination"
+                                           Style="{StaticResource SettingsCardTitle}"
+                                           Margin="0,5,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource SettingsChip}">
+                                <TextBlock Text="{Binding DownloadFolderModeText}"
+                                           Style="{StaticResource SettingsChipText}" />
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource PathSurface}" Margin="0,14,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="{StaticResource IconFolder}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{StaticResource AccentBrush}"
+                                      Width="15" Height="15"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,10,0" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding EffectiveDownloadFolder}"
+                                           FontSize="12.5"
+                                           FontFamily="Cascadia Mono, Consolas"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding EffectiveDownloadFolder}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="{Binding DownloadFolderHint}"
+                                   Style="{StaticResource MutedText}"
+                                   FontSize="12.5"
+                                   LineHeight="18.5"
+                                   Margin="0,11,0,0" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <Button Style="{StaticResource SettingsActionButton}"
+                                    Command="{Binding BrowseFolderCommand}"
+                                    ToolTip="Choose a fixed folder for new downloads"
+                                    AutomationProperties.Name="Choose download folder">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconFolder}"
+                                          Style="{StaticResource IconPath}"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          Width="12" Height="12"
+                                          VerticalAlignment="Center" />
+                                    <TextBlock Text="Choose folder…" FontSize="12.5" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource GhostButton}"
+                                    Command="{Binding UseAutomaticFolderCommand}"
+                                    Height="32"
+                                    Padding="11,6"
+                                    Margin="8,0,0,0"
+                                    FontSize="12.5"
+                                    Content="Use automatic"
+                                    ToolTip="Let GameDrop pick the roomiest drive" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource InfoNote}">
+                    <StackPanel>
+                        <Grid Margin="0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="128" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="New downloads"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Top" />
+                            <TextBlock Grid.Column="1"
+                                       Text="Start in this folder unless you pick another one in the add-link dialog."
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       TextWrapping="Wrap"
+                                       LineHeight="17.5" />
+                        </Grid>
+                        <Border Style="{StaticResource Divider}" Margin="0,9,0,7" />
+                        <Grid Margin="0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="128" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Existing downloads"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Top" />
+                            <TextBlock Grid.Column="1"
+                                       Text="Keep their saved folders. Changing this setting never moves files that are already on disk."
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       TextWrapping="Wrap"
+                                       LineHeight="17.5" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Auto installation -->
+        <DataTemplate x:Key="SettingsInstallTemplate">
+            <StackPanel MaxWidth="820"
+                        HorizontalAlignment="Left"
+                        infra:EntranceMotion.Enabled="True"
+                        infra:EntranceMotion.Offset="12"
+                        infra:EntranceMotion.Duration="280">
+                <TextBlock Text="INSTALLATION" Style="{StaticResource SettingsEyebrow}" />
+                <TextBlock Text="Auto installation" Style="{StaticResource SettingsPageTitle}" />
+                <TextBlock Text="Decide what happens after a download finishes. With Auto installation on, GameDrop installs it right away; with it off, it waits in Downloaded files until you press Install."
+                           Style="{StaticResource SettingsPageSubtitle}" />
+
+                <Border Style="{StaticResource SettingsCard}" Margin="0,16,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="AFTER A DOWNLOAD FINISHES"
+                                           Style="{StaticResource SettingsEyebrow}"
+                                           FontSize="10.5" />
+                                <TextBlock Text="Install mode"
+                                           Style="{StaticResource SettingsCardTitle}"
+                                           Margin="0,5,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource SettingsChip}">
+                                <TextBlock Text="{Binding InstallModeBadgeText}"
+                                           Style="{StaticResource SettingsChipText}" />
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource InsetSurface}" Margin="0,14,0,0" Padding="4">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton Grid.Column="0"
+                                             Style="{StaticResource ModeOption}"
+                                             GroupName="InstallMode"
+                                             IsChecked="{Binding IsAutoInstallMode, Mode=OneWay}"
+                                             Command="{Binding SelectInstallModeCommand}"
+                                             CommandParameter="on"
+                                             AutomationProperties.Name="Auto installation on">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconWrench}"
+                                              Style="{StaticResource IconPath}"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                              StrokeThickness="1.5"
+                                              Width="14" Height="14"
+                                              VerticalAlignment="Center" />
+                                        <StackPanel Margin="9,0,0,0">
+                                            <TextBlock Text="On"
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold" />
+                                            <TextBlock Text="Install right after the download finishes"
+                                                       FontSize="11"
+                                                       FontWeight="Normal"
+                                                       Foreground="{StaticResource TextMutedBrush}"
+                                                       Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton Grid.Column="1"
+                                             Style="{StaticResource ModeOption}"
+                                             GroupName="InstallMode"
+                                             IsChecked="{Binding IsAutoInstallOffMode, Mode=OneWay}"
+                                             Command="{Binding SelectInstallModeCommand}"
+                                             CommandParameter="off"
+                                             AutomationProperties.Name="Auto installation off">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconLibrary}"
+                                              Style="{StaticResource IconPath}"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                              StrokeThickness="1.5"
+                                              Width="14" Height="14"
+                                              VerticalAlignment="Center" />
+                                        <StackPanel Margin="9,0,0,0">
+                                            <TextBlock Text="Off"
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold" />
+                                            <TextBlock Text="Start install yourself from Downloaded files"
+                                                       FontSize="11"
+                                                       FontWeight="Normal"
+                                                       Foreground="{StaticResource TextMutedBrush}"
+                                                       Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="{Binding InstallModeDescription}"
+                                   Style="{StaticResource MutedText}"
+                                   FontSize="12.5"
+                                   LineHeight="18.5"
+                                   Margin="0,11,0,0" />
+
+                        <Border Style="{StaticResource InsetSurface}" Margin="0,14,0,0" Padding="13,11">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="{StaticResource IconShield}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{StaticResource AccentBrush}"
+                                      Width="16" Height="16"
+                                      VerticalAlignment="Top"
+                                      Margin="0,2,10,0" />
+                                <TextBlock Grid.Column="1"
+                                           Text="Every install still asks for the install folder, optional runtimes and administrator consent before it starts. Detected DirectX, Visual C++ and .NET Framework requirements are installed silently first."
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           TextWrapping="Wrap"
+                                           LineHeight="17.5" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Download schedule -->
+        <DataTemplate x:Key="SettingsScheduleTemplate">
+            <StackPanel MaxWidth="820"
+                        HorizontalAlignment="Left"
+                        infra:EntranceMotion.Enabled="True"
+                        infra:EntranceMotion.Offset="12"
+                        infra:EntranceMotion.Duration="280">
+                <TextBlock Text="AUTOMATION" Style="{StaticResource SettingsEyebrow}" />
+                <TextBlock Text="Download schedule" Style="{StaticResource SettingsPageTitle}" />
+                <TextBlock Text="Choose when downloads may run. Turn the schedule on to unlock an optional start and stop time; leave either blank if you do not need it."
+                           Style="{StaticResource SettingsPageSubtitle}" />
+
+                <!-- Master switch -->
+                <Border Style="{StaticResource SettingsCard}" Margin="0,16,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,18,0">
+                            <TextBlock Text="Schedule downloads"
+                                       FontSize="13.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="{Binding DownloadScheduleSwitchHint}"
+                                       Style="{StaticResource MutedText}"
+                                       FontSize="12.5"
+                                       LineHeight="18.5"
+                                       Margin="0,4,0,0" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1"
+                                  Style="{StaticResource SwitchCheckBox}"
+                                  IsChecked="{Binding DownloadScheduleEnabled, Mode=TwoWay}"
+                                  VerticalAlignment="Top"
+                                  Margin="0,2,0,0"
+                                  ToolTip="Follow the download schedule"
+                                  AutomationProperties.Name="Schedule downloads" />
+                    </Grid>
+                </Border>
+
+                <!-- Window -->
+                <Border Style="{StaticResource SettingsCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="DAILY WINDOW"
+                                           Style="{StaticResource SettingsEyebrow}"
+                                           FontSize="10.5" />
+                                <TextBlock Text="Start and stop times"
+                                           Style="{StaticResource SettingsCardTitle}"
+                                           Margin="0,5,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource SettingsChip}">
+                                <TextBlock Text="{Binding ScheduleBadgeText}"
+                                           Style="{StaticResource SettingsChipText}" />
+                            </Border>
+                        </Grid>
+
+                        <Grid Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="24" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Start time -->
+                            <StackPanel Grid.Column="0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Start time"
+                                               FontSize="11.5"
+                                               Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="optional"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               Opacity="0.75"
+                                               Margin="6,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="Leave blank for no start limit."
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           Margin="0,4,0,0" />
+                                <TextBox Style="{StaticResource FormTextBox}"
+                                         Text="{Binding StartTimeText, UpdateSourceTrigger=PropertyChanged}"
+                                         IsEnabled="{Binding IsScheduleEditable}"
+                                         Width="112"
+                                         Height="34"
+                                         Padding="8,0"
+                                         Margin="0,9,0,0"
+                                         HorizontalAlignment="Left"
+                                         FontFamily="Cascadia Mono, Consolas"
+                                         FontSize="14"
+                                         TextAlignment="Center"
+                                         VerticalContentAlignment="Center"
+                                         MaxLength="5"
+                                         AutomationProperties.Name="Download start time"
+                                         ToolTip="Daily start time in 24-hour HH:mm format, or blank for no start limit" />
+                                <TextBlock Text="{Binding StartTimeError}"
+                                           Foreground="{StaticResource DangerBrush}"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"
+                                           LineHeight="16"
+                                           Margin="0,7,0,0"
+                                           Visibility="{Binding HasStartTimeError, Converter={StaticResource BoolToVisibility}}" />
+                            </StackPanel>
+
+                            <!-- Stop time -->
+                            <StackPanel Grid.Column="2">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Stop time"
+                                               FontSize="11.5"
+                                               Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="optional"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               Opacity="0.75"
+                                               Margin="6,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="Leave blank for no stop limit."
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           Margin="0,4,0,0" />
+                                <TextBox Style="{StaticResource FormTextBox}"
+                                         Text="{Binding StopTimeText, UpdateSourceTrigger=PropertyChanged}"
+                                         IsEnabled="{Binding IsScheduleEditable}"
+                                         Width="112"
+                                         Height="34"
+                                         Padding="8,0"
+                                         Margin="0,9,0,0"
+                                         HorizontalAlignment="Left"
+                                         FontFamily="Cascadia Mono, Consolas"
+                                         FontSize="14"
+                                         TextAlignment="Center"
+                                         VerticalContentAlignment="Center"
+                                         MaxLength="5"
+                                         AutomationProperties.Name="Download stop time"
+                                         ToolTip="Daily stop time in 24-hour HH:mm format, or blank for no stop limit" />
+                                <TextBlock Text="{Binding StopTimeError}"
+                                           Foreground="{StaticResource DangerBrush}"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"
+                                           LineHeight="16"
+                                           Margin="0,7,0,0"
+                                           Visibility="{Binding HasStopTimeError, Converter={StaticResource BoolToVisibility}}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Shown while the master switch is off -->
+                        <Border Style="{StaticResource InsetSurface}"
+                                Margin="0,14,0,0"
+                                Padding="12,10"
+                                infra:RevealMotion.Enabled="True"
+                                infra:RevealMotion.Offset="6"
+                                infra:RevealMotion.Duration="220"
+                                Visibility="{Binding IsScheduleEditable, Converter={StaticResource InverseBoolToVisibility}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="{StaticResource IconClock}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{StaticResource TextMutedBrush}"
+                                      Width="15" Height="15"
+                                      VerticalAlignment="Top"
+                                      Margin="0,1,10,0" />
+                                <TextBlock Grid.Column="1"
+                                           Text="Schedule is off, so downloads are never held back. Tick Schedule downloads above to unlock the start and stop times."
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           TextWrapping="Wrap"
+                                           LineHeight="17.5" />
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource Divider}" Margin="0,15,0,12" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse Width="7" Height="7"
+                                     Fill="{StaticResource AccentBrush}"
+                                     VerticalAlignment="Top"
+                                     Margin="1,5,10,0" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Current rule"
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding DownloadScheduleDescription}"
+                                           FontSize="12.5"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           TextWrapping="Wrap"
+                                           LineHeight="18.5"
+                                           Margin="0,5,0,0" />
+                                <TextBlock Text="{Binding ScheduleStatusText}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           TextWrapping="Wrap"
+                                           LineHeight="18"
+                                           Margin="0,7,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource InfoNote}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{StaticResource IconClock}"
+                              Style="{StaticResource IconPath}"
+                              Stroke="{StaticResource TextMutedBrush}"
+                              Width="15" Height="15"
+                              VerticalAlignment="Top"
+                              Margin="0,2,10,0" />
+                        <TextBlock Grid.Column="1"
+                                   Text="Times use your local 24-hour clock. Running transfers pause when a stop time closes the window; new and resumed downloads wait for the start time."
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap"
+                                   LineHeight="17.5" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Magnet links -->
+        <DataTemplate x:Key="SettingsMagnetTemplate">
+            <StackPanel MaxWidth="820"
+                        HorizontalAlignment="Left"
+                        infra:EntranceMotion.Enabled="True"
+                        infra:EntranceMotion.Offset="12"
+                        infra:EntranceMotion.Duration="280">
+                <TextBlock Text="INTEGRATION" Style="{StaticResource SettingsEyebrow}" />
+                <TextBlock Text="Magnet links" Style="{StaticResource SettingsPageTitle}" />
+                <TextBlock Text="Let magnet links open straight in GameDrop for review before anything downloads."
+                           Style="{StaticResource SettingsPageSubtitle}" />
+
+                <Border Style="{StaticResource SettingsCard}" Margin="0,16,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,18,0">
+                                <TextBlock Text="Open magnet links in GameDrop"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="Click a magnet link on a game site and it opens here for review."
+                                           Style="{StaticResource MutedText}"
+                                           FontSize="12.5"
+                                           LineHeight="18.5"
+                                           Margin="0,4,0,0" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="1"
+                                      Style="{StaticResource SwitchCheckBox}"
+                                      IsChecked="{Binding MagnetHandlerEnabled, Mode=TwoWay}"
+                                      VerticalAlignment="Top"
+                                      Margin="0,2,0,0"
+                                      ToolTip="Open magnet links in GameDrop directly"
+                                      AutomationProperties.Name="Handle magnet links with GameDrop" />
+                        </Grid>
+
+                        <Border Style="{StaticResource InsetSurface}" Margin="0,14,0,0" Padding="13,11">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="6" Height="6"
+                                             Fill="{StaticResource AccentBrush}"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,8,0" />
+                                    <TextBlock Text="{Binding MagnetHandlerStatus}"
+                                               FontSize="12.5"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               LineHeight="18"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+
+                                <StackPanel Margin="0,10,0,0"
+                                            infra:RevealMotion.Enabled="True"
+                                            infra:RevealMotion.Offset="6"
+                                            infra:RevealMotion.Duration="240"
+                                            Visibility="{Binding ShowMagnetDefaultHint, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock Text="Windows hands each link type to one app. Another app currently owns magnet links on this account, so switch them to GameDrop right here."
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               TextWrapping="Wrap"
+                                               LineHeight="17.5" />
+                                    <Button Style="{StaticResource SettingsActionButton}"
+                                            Command="{Binding ClaimMagnetDefaultCommand}"
+                                            HorizontalAlignment="Left"
+                                            Margin="0,11,0,0"
+                                            ToolTip="Make GameDrop the default app for magnet links"
+                                            AutomationProperties.Name="Use GameDrop for magnet links">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IconRefresh}"
+                                                  Style="{StaticResource IconPath}"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  Width="12" Height="12"
+                                                  VerticalAlignment="Center" />
+                                            <TextBlock Text="Use GameDrop" FontSize="12.5" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource InfoNote}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{StaticResource IconInfo}"
+                              Style="{StaticResource IconPath}"
+                              Stroke="{StaticResource TextMutedBrush}"
+                              Width="15" Height="15"
+                              VerticalAlignment="Top"
+                              Margin="0,2,10,0" />
+                        <TextBlock Grid.Column="1"
+                                   Text="This only changes the magnet link association for your Windows account. You can turn it off at any time."
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap"
+                                   LineHeight="17.5" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- About & privacy -->
+        <DataTemplate x:Key="SettingsAboutTemplate">
+            <StackPanel MaxWidth="820"
+                        HorizontalAlignment="Left"
+                        infra:EntranceMotion.Enabled="True"
+                        infra:EntranceMotion.Offset="12"
+                        infra:EntranceMotion.Duration="280">
+                <TextBlock Text="ABOUT" Style="{StaticResource SettingsEyebrow}" />
+                <TextBlock Text="About GameDrop" Style="{StaticResource SettingsPageTitle}" />
+                <TextBlock Text="Version, local logs, privacy and what happens when you close the app."
+                           Style="{StaticResource SettingsPageSubtitle}" />
+
+                <Border Style="{StaticResource SettingsCard}" Margin="0,16,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Image Source="/GameDrop;component/Assets/gkit-logo-tile.png"
+                                   Width="44" Height="44"
+                                   VerticalAlignment="Center"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                            <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="GameDrop"
+                                           FontFamily="Segoe UI Variable Display, Segoe UI"
+                                           FontSize="17"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock FontSize="11.5"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           Margin="0,1,0,0">
+                                    <Run Text="Magnet and direct downloader" /><Run Text="  ·  powered by " /><Run Text="G-Kit" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <Border Grid.Column="2" Style="{StaticResource SettingsChip}" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource SettingsChipText}">
+                                    <Run Text="Version " /><Run Text="{Binding AppVersion, Mode=OneWay}" />
+                                </TextBlock>
+                            </Border>
+                        </Grid>
+
+                        <Border Style="{StaticResource Divider}" Margin="0,16,0,11" />
+
+                        <Grid Margin="0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Requires"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding RuntimeRequirement}"
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+                        </Grid>
+                        <Grid Margin="0,7,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Runs on"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding SupportProfile}"
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SettingsCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Updates"
+                                           Style="{StaticResource SettingsCardTitle}" />
+                                <TextBlock Text="{Binding UpdateStatusText}"
+                                           Style="{StaticResource MutedText}"
+                                           FontSize="12.5"
+                                           LineHeight="18.5"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,16,0" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Style="{StaticResource SettingsActionButton}"
+                                    Command="{Binding CheckForUpdatesCommand}"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="Check for updates">
+                                <TextBlock Text="Check for updates" />
+                            </Button>
+                        </Grid>
+                        <Button Style="{StaticResource SettingsActionButton}"
+                                Command="{Binding GetUpdateCommand}"
+                                Content="{Binding UpdateActionText}"
+                                Visibility="{Binding HasUpdateAvailable, Converter={StaticResource BoolToVisibility}}"
+                                HorizontalAlignment="Left"
+                                Margin="0,10,0,0"
+                                AutomationProperties.Name="Get the update" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SettingsCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="PRIVACY"
+                                   Style="{StaticResource SettingsEyebrow}"
+                                   FontSize="10.5" />
+                        <TextBlock Text="Your data stays yours"
+                                   Style="{StaticResource SettingsCardTitle}"
+                                   Margin="0,5,0,0" />
+                        <TextBlock Text="{Binding PrivacyNote}"
+                                   Style="{StaticResource MutedText}"
+                                   FontSize="12.5"
+                                   LineHeight="18.5"
+                                   Margin="0,8,0,0" />
+
+                        <Border Style="{StaticResource InsetSurface}" Margin="0,14,0,0" Padding="13,11">
+                            <StackPanel>
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="96" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="No account"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="No sign-in and no GameDrop account to manage."
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               TextWrapping="Wrap" />
+                                </Grid>
+                                <Grid Margin="0,7,0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="96" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Local files"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="Settings, the transfer queue and logs live as plain files on this PC."
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               TextWrapping="Wrap" />
+                                </Grid>
+                                <Grid Margin="0,7,0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="96" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Peer to peer"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="Torrent data moves directly between you and other peers in the swarm."
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               TextWrapping="Wrap" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SettingsCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="LOCAL LOGS"
+                                           Style="{StaticResource SettingsEyebrow}"
+                                           FontSize="10.5" />
+                                <TextBlock Text="Logs stored on this PC"
+                                           Style="{StaticResource SettingsCardTitle}"
+                                           Margin="0,5,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="1"
+                                    Style="{StaticResource SettingsChip}"
+                                    VerticalAlignment="Center"
+                                    Margin="12,0,0,0">
+                                <TextBlock Text="{Binding LogsBadgeText}"
+                                           Style="{StaticResource SettingsChipText}" />
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="GameDrop keeps diagnostic logs on this PC to help troubleshoot downloads and installations. Clearing them removes app and installer logs. Downloads, installed games, settings and transfer progress are not touched."
+                                   Style="{StaticResource MutedText}"
+                                   FontSize="12.5"
+                                   LineHeight="18.5"
+                                   Margin="0,8,0,0" />
+
+                        <Border Style="{StaticResource InsetSurface}" Margin="0,14,0,0" Padding="13,11">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Path Data="{StaticResource IconFolder}"
+                                          Style="{StaticResource IconPath}"
+                                          Stroke="{StaticResource TextMutedBrush}"
+                                          StrokeThickness="1.5"
+                                          Width="13" Height="13"
+                                          VerticalAlignment="Center"
+                                          Margin="0,0,9,0" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding LogsSummaryText}"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                                <TextBlock Text="{Binding LogsFolderPath}"
+                                           FontFamily="Cascadia Mono, Consolas"
+                                           FontSize="11"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding LogsFolderPath}"
+                                           Margin="22,5,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Margin="0,13,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Style="{StaticResource SettingsActionButton}"
+                                    Command="{Binding ClearLogsCommand}"
+                                    ToolTip="Delete every GameDrop log stored on this PC"
+                                    AutomationProperties.Name="Clear all logs">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconTrash}"
+                                          Style="{StaticResource IconPath}"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          Width="12" Height="12"
+                                          VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding ClearLogsButtonText}"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               Margin="7,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding LogClearFeedback}"
+                                       Visibility="{Binding HasLogClearFeedback, Converter={StaticResource BoolToVisibility}}"
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       LineHeight="17"
+                                       VerticalAlignment="Center"
+                                       Margin="12,0,0,0" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SettingsCard}" Margin="0">
+                    <StackPanel>
+                        <TextBlock Text="CLOSING GAMEDROP"
+                                   Style="{StaticResource SettingsEyebrow}"
+                                   FontSize="10.5" />
+                        <TextBlock Text="Safe to close while downloading"
+                                   Style="{StaticResource SettingsCardTitle}"
+                                   Margin="0,5,0,0" />
+                        <Grid Margin="0,11,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Path Data="{StaticResource IconShield}"
+                                  Style="{StaticResource IconPath}"
+                                  Stroke="{StaticResource SuccessBrush}"
+                                  Width="16" Height="16"
+                                  VerticalAlignment="Top"
+                                  Margin="0,2,10,0" />
+                            <TextBlock Grid.Column="1"
+                                       Text="Closing GameDrop won't corrupt a download. Files stay on this PC, and unfinished transfers pick up where they left off next time."
+                                       FontSize="12.5"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       LineHeight="18.5" />
+                        </Grid>
+                        <Grid Margin="26,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Path Data="{StaticResource IconWrench}"
+                                  Style="{StaticResource IconPath}"
+                                  Stroke="{StaticResource WarningBrush}"
+                                  Width="14" Height="14"
+                                  VerticalAlignment="Top"
+                                  Margin="0,2,9,0" />
+                            <TextBlock Grid.Column="1"
+                                       Text="If an install is queued or running, GameDrop asks before closing."
+                                       FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       LineHeight="17.5" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="236" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ===================== Left navigation ===================== -->
+        <Border Grid.Column="0"
+                Background="{StaticResource RailBrush}"
+                BorderBrush="{StaticResource DividerBrush}"
+                BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Heading -->
+                <StackPanel Grid.Row="0" Margin="20,20,20,10">
+                    <TextBlock Text="Settings"
+                               FontFamily="Segoe UI Variable Display, Segoe UI"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimaryBrush}" />
+                    <TextBlock Text="Changes save automatically"
+                               FontSize="11.5"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+
+                <!-- Categories -->
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Padding="10,0,10,8"
+                              Focusable="False">
+                    <StackPanel>
+                        <TextBlock Text="Preferences"
+                                   Style="{StaticResource NavSectionLabel}"
+                                   Margin="10,4,0,6" />
+
+                        <RadioButton Style="{StaticResource SettingsNavItem}"
+                                     GroupName="SettingsCategories"
+                                     IsChecked="{Binding IsFolderCategorySelected, Mode=OneWay}"
+                                     Command="{Binding SelectCategoryCommand}"
+                                     CommandParameter="folder"
+                                     AutomationProperties.Name="Download folder settings">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="{StaticResource IconFolder}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      StrokeThickness="1.5"
+                                      Width="15" Height="15"
+                                      Margin="2,0,0,0"
+                                      VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Download folder"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                    <TextBlock Text="{Binding DownloadFolderModeText}"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Path Grid.Column="2"
+                                      Data="{StaticResource IconChevronRight}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{StaticResource TextMutedBrush}"
+                                      StrokeThickness="1.5"
+                                      Width="10" Height="10"
+                                      Opacity="0.55"
+                                      VerticalAlignment="Center" />
+                            </Grid>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource SettingsNavItem}"
+                                     GroupName="SettingsCategories"
+                                     IsChecked="{Binding IsInstallCategorySelected, Mode=OneWay}"
+                                     Command="{Binding SelectCategoryCommand}"
+                                     CommandParameter="install"
+                                     AutomationProperties.Name="Auto installation settings">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="{StaticResource IconWrench}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      StrokeThickness="1.5"
+                                      Width="15" Height="15"
+                                      Margin="2,0,0,0"
+                                      VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Auto installation"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                    <TextBlock Text="{Binding InstallModeBadgeText}"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Path Grid.Column="2"
+                                      Data="{StaticResource IconChevronRight}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{StaticResource TextMutedBrush}"
+                                      StrokeThickness="1.5"
+                                      Width="10" Height="10"
+                                      Opacity="0.55"
+                                      VerticalAlignment="Center" />
+                            </Grid>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource SettingsNavItem}"
+                                     GroupName="SettingsCategories"
+                                     IsChecked="{Binding IsScheduleCategorySelected, Mode=OneWay}"
+                                     Command="{Binding SelectCategoryCommand}"
+                                     CommandParameter="schedule"
+                                     AutomationProperties.Name="Download schedule settings">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="{StaticResource IconClock}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      StrokeThickness="1.5"
+                                      Width="15" Height="15"
+                                      Margin="2,0,0,0"
+                                      VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Download schedule"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                    <TextBlock Text="{Binding ScheduleBadgeText}"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Path Grid.Column="2"
+                                      Data="{StaticResource IconChevronRight}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{StaticResource TextMutedBrush}"
+                                      StrokeThickness="1.5"
+                                      Width="10" Height="10"
+                                      Opacity="0.55"
+                                      VerticalAlignment="Center" />
+                            </Grid>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource SettingsNavItem}"
+                                     GroupName="SettingsCategories"
+                                     IsChecked="{Binding IsMagnetCategorySelected, Mode=OneWay}"
+                                     Command="{Binding SelectCategoryCommand}"
+                                     CommandParameter="magnet"
+                                     AutomationProperties.Name="Magnet link settings">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="{StaticResource IconSpark}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      StrokeThickness="1.5"
+                                      Width="15" Height="15"
+                                      Margin="2,0,0,0"
+                                      VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Magnet links"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                    <TextBlock Text="{Binding MagnetHandlerBadgeText}"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Path Grid.Column="2"
+                                      Data="{StaticResource IconChevronRight}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{StaticResource TextMutedBrush}"
+                                      StrokeThickness="1.5"
+                                      Width="10" Height="10"
+                                      Opacity="0.55"
+                                      VerticalAlignment="Center" />
+                            </Grid>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource SettingsNavItem}"
+                                     GroupName="SettingsCategories"
+                                     IsChecked="{Binding IsAboutCategorySelected, Mode=OneWay}"
+                                     Command="{Binding SelectCategoryCommand}"
+                                     CommandParameter="about"
+                                     AutomationProperties.Name="About and privacy">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="{StaticResource IconShield}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      StrokeThickness="1.5"
+                                      Width="15" Height="15"
+                                      Margin="2,0,0,0"
+                                      VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                                    <TextBlock Text="About &amp; privacy"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                    <TextBlock FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,2,0,0">
+                                        <Run Text="Version " /><Run Text="{Binding AppVersion, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                                <Path Grid.Column="2"
+                                      Data="{StaticResource IconChevronRight}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{StaticResource TextMutedBrush}"
+                                      StrokeThickness="1.5"
+                                      Width="10" Height="10"
+                                      Opacity="0.55"
+                                      VerticalAlignment="Center" />
+                            </Grid>
+                        </RadioButton>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Footer: safety note + Done -->
+                <StackPanel Grid.Row="2" Margin="12,8,12,12">
+                    <Border Background="{StaticResource RailPanelBrush}"
+                            BorderBrush="{StaticResource RailPanelBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,8"
+                            Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Path Data="{StaticResource IconShield}"
+                                  Style="{StaticResource IconPath}"
+                                  Stroke="{StaticResource SuccessBrush}"
+                                  Width="14" Height="14"
+                                  VerticalAlignment="Top"
+                                  Margin="0,2,8,0" />
+                            <TextBlock Grid.Column="1"
+                                       Text="Safe to close while downloading."
+                                       FontSize="11.5"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+
+                    <Button Style="{StaticResource PrimaryButton}"
+                            Command="{Binding DataContext.CloseSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            Height="34"
+                            Padding="12,5"
+                            HorizontalAlignment="Stretch"
+                            ToolTip="Close settings (Esc)"
+                            AutomationProperties.Name="Done — close settings">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Path Data="{StaticResource IconCheck}"
+                                  Style="{StaticResource IconPath}"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="2"
+                                  Width="11" Height="11"
+                                  VerticalAlignment="Center" />
+                            <TextBlock Text="Done" FontSize="12.5" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===================== Right content ===================== -->
+        <ScrollViewer x:Name="CategoryScroll"
+                      Grid.Column="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="28,22,28,28"
+                      Focusable="False">
+            <ContentControl Content="{Binding}"
+                            Focusable="False"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="ContentTemplate" Value="{StaticResource SettingsFolderTemplate}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedCategory}" Value="install">
+                                <Setter Property="ContentTemplate" Value="{StaticResource SettingsInstallTemplate}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding SelectedCategory}" Value="schedule">
+                                <Setter Property="ContentTemplate" Value="{StaticResource SettingsScheduleTemplate}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding SelectedCategory}" Value="magnet">
+                                <Setter Property="ContentTemplate" Value="{StaticResource SettingsMagnetTemplate}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding SelectedCategory}" Value="about">
+                                <Setter Property="ContentTemplate" Value="{StaticResource SettingsAboutTemplate}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,565 @@
+<UserControl x:Class="GameDrop.App.Views.TorrentAddView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:GameDrop.App.Infrastructure"
+             Background="Transparent">
+    <UserControl.Resources>
+        <Style x:Key="FactChip" TargetType="Border" BasedOn="{StaticResource ChipBorder}">
+            <Setter Property="Background" Value="{StaticResource SubtleSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SubtleBorderBrush}" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+
+        <Style x:Key="FileRowBorder" TargetType="Border">
+            <Setter Property="Padding" Value="11,8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{StaticResource RowDividerBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource CardHoverBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DialogSmallButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Padding" Value="7,3" />
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Fixed-height modal card. The window is at least 700px tall, so the
+         card always fits with breathing room on the scrim. -->
+    <Border Width="840"
+            Height="600"
+            Background="{StaticResource SurfaceBrush}"
+            BorderBrush="{StaticResource DialogBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            SnapsToDevicePixels="True">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="28" ShadowDepth="8" Direction="270"
+                              Opacity="0.5" Color="#000000" />
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="22,18,18,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border Width="38" Height="38" CornerRadius="8"
+                        Background="{StaticResource AccentSurfaceBrush}"
+                        BorderBrush="{StaticResource AccentBorderBrush}"
+                        BorderThickness="1"
+                        VerticalAlignment="Top">
+                    <Path Data="{StaticResource IconDownload}"
+                          Style="{StaticResource IconPath}"
+                          Stroke="{StaticResource AccentBrush}"
+                          StrokeThickness="1.5"
+                          Width="17"
+                          Height="17" />
+                </Border>
+
+                <StackPanel Grid.Column="1" Margin="12,0,14,0">
+                    <TextBlock Text="{Binding DialogTitle}"
+                               FontFamily="Segoe UI Variable Display, Segoe UI"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding Name}"
+                               FontSize="12.5"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               Margin="0,3,0,0"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding MagnetUri}" />
+                </StackPanel>
+
+                <Button Grid.Column="2"
+                        Style="{StaticResource GhostButton}"
+                        Command="{Binding CancelCommand}"
+                        IsEnabled="{Binding CanClose}"
+                        Width="30" Height="30"
+                        Padding="0"
+                        VerticalAlignment="Top"
+                        ToolTip="Close"
+                        AutomationProperties.Name="Close add torrent dialog">
+                    <Path Data="{StaticResource IconClose}"
+                          Style="{StaticResource IconPath}"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          Width="11"
+                          Height="11" />
+                </Button>
+            </Grid>
+
+            <!-- Body -->
+            <Grid Grid.Row="1" Margin="22,0,22,0">
+
+                <!-- Loading -->
+                <StackPanel x:Name="LoadingPanel"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            MaxWidth="460"
+                            Visibility="{Binding ShowLoading, Converter={StaticResource BoolToVisibility}}">
+                    <Border Width="64" Height="64" CornerRadius="32"
+                            Background="{StaticResource AccentSurfaceBrush}"
+                            BorderBrush="{StaticResource AccentBorderBrush}"
+                            BorderThickness="1"
+                            HorizontalAlignment="Center">
+                        <Grid>
+                            <Ellipse Width="44" Height="44"
+                                     Stroke="{StaticResource AccentBorderBrush}"
+                                     StrokeThickness="1"
+                                     Opacity="0.45" />
+                            <Ellipse x:Name="LoadingRing"
+                                     Width="44" Height="44"
+                                     Stroke="{StaticResource AccentBrush}"
+                                     StrokeThickness="2"
+                                     StrokeDashArray="5 4"
+                                     StrokeDashCap="Round"
+                                     RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform x:Name="LoadingRingRotate" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Path Data="{StaticResource IconDownload}"
+                                  Style="{StaticResource IconPath}"
+                                  Stroke="{StaticResource AccentBrush}"
+                                  StrokeThickness="1.5"
+                                  Width="19"
+                                  Height="19" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding LoadingTitle}"
+                               FontFamily="Segoe UI Variable Display, Segoe UI"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               TextAlignment="Center"
+                               Margin="0,16,0,0" />
+                    <TextBlock Text="{Binding LoadingStatus}"
+                               FontSize="12.5"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,0" />
+                    <Border Height="3" Width="240" CornerRadius="2"
+                            Background="{StaticResource SwitchTrackBrush}"
+                            Margin="0,20,0,0"
+                            HorizontalAlignment="Center"
+                            ClipToBounds="True">
+                        <Border x:Name="LoadingBar"
+                                Width="96" CornerRadius="2"
+                                Background="{StaticResource BarGradientBrush}"
+                                HorizontalAlignment="Left">
+                            <Border.RenderTransform>
+                                <TranslateTransform x:Name="LoadingBarSlide" X="72" />
+                            </Border.RenderTransform>
+                        </Border>
+                    </Border>
+                    <TextBlock Text="{Binding LoadingDetail}"
+                               FontSize="11.5"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               LineHeight="16.5"
+                               Margin="0,16,0,0" />
+                </StackPanel>
+
+                <!-- Preview -->
+                <Grid infra:RevealMotion.Enabled="True"
+                      infra:RevealMotion.Offset="10"
+                      infra:RevealMotion.Duration="260"
+                      Visibility="{Binding ShowPreview, Converter={StaticResource BoolToVisibility}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <WrapPanel Grid.Row="0">
+                        <Border Style="{StaticResource FactChip}">
+                            <TextBlock FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Text="{Binding SizeText}" />
+                        </Border>
+                        <Border Style="{StaticResource FactChip}">
+                            <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                       Text="{Binding FileCountText}" />
+                        </Border>
+                        <Border Style="{StaticResource FactChip}">
+                            <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                       Text="{Binding TrackerText}" />
+                        </Border>
+                        <Border Style="{StaticResource FactChip}"
+                                MaxWidth="280"
+                                Visibility="{Binding InfoHash, Converter={StaticResource StringToVisibility}}">
+                            <TextBlock FontSize="11"
+                                       FontFamily="Cascadia Mono, Consolas"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       Text="{Binding InfoHash}"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding InfoHash}" />
+                        </Border>
+                    </WrapPanel>
+
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding Comment}"
+                               FontSize="12"
+                               FontStyle="Italic"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="2,0,0,10"
+                               Visibility="{Binding Comment, Converter={StaticResource StringToVisibility}}" />
+
+                    <!-- Destination -->
+                    <Grid Grid.Row="2" Margin="0,4,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Save to"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,12,0" />
+                        <TextBox Grid.Column="1"
+                                 Style="{StaticResource FormTextBox}"
+                                 Text="{Binding SavePath, UpdateSourceTrigger=PropertyChanged}"
+                                 Height="34"
+                                 Padding="11,0"
+                                 FontSize="12.5"
+                                 VerticalContentAlignment="Center"
+                                 AutomationProperties.Name="Download folder" />
+                        <Button Grid.Column="2"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding BrowseCommand}"
+                                Height="34"
+                                Padding="12,6"
+                                Margin="8,0,0,0"
+                                ToolTip="Choose a different folder">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconFolder}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      Width="12" Height="12"
+                                      VerticalAlignment="Center" />
+                                <TextBlock Text="Browse" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Install mode (set globally in Settings) -->
+                    <Border Grid.Row="3"
+                            Background="{StaticResource PanelSurfaceBrush}"
+                            BorderBrush="{StaticResource PanelBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="11,8"
+                            Margin="0,0,0,12"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="26" Height="26"
+                                    CornerRadius="6"
+                                    VerticalAlignment="Center"
+                                    Background="{StaticResource AccentSurfaceBrush}"
+                                    BorderBrush="{StaticResource AccentBorderBrush}"
+                                    BorderThickness="1">
+                                <Path Data="{StaticResource IconWrench}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{StaticResource AccentBrush}"
+                                      StrokeThickness="1.5"
+                                      Width="12" Height="12" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding InstallModeTitle}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="{Binding InstallModeHint}"
+                                           FontSize="11"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           TextWrapping="Wrap"
+                                           LineHeight="15"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Files -->
+                    <Grid Grid.Row="4">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="2,0,2,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Files"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding SelectedSummary}"
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           Margin="10,0,0,0"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Style="{StaticResource DialogSmallButton}"
+                                        Command="{Binding SelectAllCommand}"
+                                        Content="all"
+                                        Margin="0,0,6,0"
+                                        ToolTip="Select every file" />
+                                <Button Style="{StaticResource DialogSmallButton}"
+                                        Command="{Binding SelectNoneCommand}"
+                                        Content="none"
+                                        ToolTip="Select no files" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Grid.Row="1"
+                                Background="{StaticResource FieldSurfaceBrush}"
+                                BorderBrush="{StaticResource PanelBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                ClipToBounds="True">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          Padding="0,2"
+                                          Focusable="False">
+                                <ItemsControl ItemsSource="{Binding Files}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource FileRowBorder}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <CheckBox Grid.Column="0"
+                                                              Style="{StaticResource SelectionCheckBox}"
+                                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                              VerticalAlignment="Center"
+                                                              Margin="0,0,12,0"
+                                                              AutomationProperties.Name="{Binding Name, StringFormat='Include {0}'}" />
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   FontSize="12.5"
+                                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding FolderText}"
+                                                                   FontSize="11"
+                                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                                   Margin="0,2,0,0"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="{Binding SizeText}"
+                                                               FontSize="11.5"
+                                                               Foreground="{StaticResource TextMutedBrush}"
+                                                               VerticalAlignment="Center"
+                                                               Margin="14,0,2,0" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- Error -->
+                <StackPanel VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            MaxWidth="500"
+                            infra:RevealMotion.Enabled="True"
+                            infra:RevealMotion.Offset="10"
+                            infra:RevealMotion.Duration="260"
+                            Visibility="{Binding ShowError, Converter={StaticResource BoolToVisibility}}">
+                    <Border Width="50" Height="50" CornerRadius="25"
+                            Background="{StaticResource DangerSurfaceBrush}"
+                            BorderBrush="{StaticResource DangerBorderBrush}"
+                            BorderThickness="1"
+                            HorizontalAlignment="Center">
+                        <Path Data="{StaticResource IconClose}"
+                              Style="{StaticResource IconPath}"
+                              Stroke="{StaticResource DangerBrush}"
+                              StrokeThickness="1.7"
+                              Width="15"
+                              Height="15" />
+                    </Border>
+                    <TextBlock Text="{Binding ErrorTitle}"
+                               FontFamily="Segoe UI Variable Display, Segoe UI"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimaryBrush}"
+                               TextAlignment="Center"
+                               Margin="0,14,0,0" />
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               FontSize="12.5"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               LineHeight="19"
+                               Margin="0,7,0,0" />
+                    <Button Style="{StaticResource SecondaryButton}"
+                            Command="{Binding RetryCommand}"
+                            Content="Try again"
+                            HorizontalAlignment="Center"
+                            Padding="14,7"
+                            Margin="0,16,0,0"
+                            Visibility="{Binding CanRetry, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+
+                <!-- Starting overlay. It sits above the preview so the dialog
+                     keeps moving while the engine registers, verifies and
+                     connects, instead of looking frozen. -->
+                <Border x:Name="StartingOverlay"
+                        Background="{StaticResource StartingOverlayBrush}"
+                        BorderBrush="{StaticResource AccentBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Visibility="{Binding IsStarting, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                MaxWidth="440">
+                        <Grid Width="78" Height="78" HorizontalAlignment="Center">
+                            <Border x:Name="StartingPulse"
+                                    Width="78" Height="78"
+                                    CornerRadius="39"
+                                    Background="{StaticResource AccentSurfaceBrush}"
+                                    BorderBrush="{StaticResource AccentBorderBrush}"
+                                    BorderThickness="1" />
+                            <Ellipse x:Name="StartingRing"
+                                     Width="54" Height="54"
+                                     Stroke="{StaticResource AccentBrush}"
+                                     StrokeThickness="2"
+                                     StrokeDashArray="5 3"
+                                     StrokeDashCap="Round"
+                                     RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform x:Name="StartingRingRotate" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Path Data="{StaticResource IconDownload}"
+                                  Style="{StaticResource IconPath}"
+                                  Stroke="{StaticResource AccentBrush}"
+                                  StrokeThickness="1.7"
+                                  Width="22"
+                                  Height="22" />
+                        </Grid>
+                        <TextBlock Text="Starting the download"
+                                   FontFamily="Segoe UI Variable Display, Segoe UI"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   TextAlignment="Center"
+                                   Margin="0,16,0,0" />
+                        <TextBlock Text="{Binding StartingStatus}"
+                                   FontSize="12.5"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Margin="0,6,0,0" />
+                        <TextBlock Text="{Binding StartingNote}"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   LineHeight="16.5"
+                                   Margin="0,16,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Footer -->
+            <Border Grid.Row="2"
+                    BorderBrush="{StaticResource DividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="22,12,22,14"
+                    Margin="0,14,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0"
+                          VerticalAlignment="Center"
+                          Margin="0,0,16,0">
+                        <TextBlock Text="{Binding SelectedSummary}"
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Visibility="{Binding ShowPreview, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="{Binding ErrorMessage}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource DangerBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding ErrorMessage}"
+                                   Visibility="{Binding ShowInlineError, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource SecondaryButton}"
+                                Command="{Binding CancelCommand}"
+                                IsEnabled="{Binding CanClose}"
+                                Content="Cancel"
+                                Padding="14,7"
+                                FontSize="12.5"
+                                Margin="0,0,8,0" />
+                        <Button Style="{StaticResource PrimaryButton}"
+                                Command="{Binding DownloadCommand}"
+                                MinWidth="126"
+                                Padding="16,7"
+                                AutomationProperties.Name="Start download">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconDownload}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.5"
+                                      Width="13" Height="13"
+                                      VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding DownloadButtonText}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           Margin="7,0,0,0"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>
