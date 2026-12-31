@@ -1,8 +1,9 @@
-# Generates the GameDrop brand assets from the supplied G-Kit logo
+﻿# Generates the GameDrop brand assets from the supplied G-Kit logo
 # (src\GameDrop.App\Assets\gkit-logo.png):
-#   - src\GameDrop.App\Assets\gkit-logo-tile.png: the logo mark on a rounded,
-#     warm porcelain app-icon tile so it stays legible on dark chrome and on
-#     any taskbar/wallpaper.
+#   - src\GameDrop.App\Assets\gkit-logo-tile.png: the G-Kit mark in porcelain
+#     white on a deep crimson rounded tile with a dark rim and a soft sheen.
+#     The crimson fill keeps the icon unmistakable in File Explorer next to
+#     pale DLL icons, on the dark title bar and in the taskbar.
 #   - src\GameDrop.App\Assets\GameDrop.ico: multi-resolution application icon
 #     drawn from the same tile (PNG-compressed 32bpp frames).
 # The original transparent gkit-logo.png is never modified.
@@ -39,12 +40,14 @@ using System.IO;
 
 public static class GameDropBrandTile
 {
-    private static readonly RectangleF MarkBox = new RectangleF(40f, 20f, 428f, 476f);
+    // Height of the opaque mark inside the 512 px source image.
+    private const float MarkSourceHeight = 478f;
 
-    private static int Clamp(int value)
-    {
-        return value < 0 ? 0 : (value > 255 ? 255 : value);
-    }
+    private static readonly Color MarkColor = Color.FromArgb(255, 249, 244);
+    private static readonly Color ShadowColor = Color.FromArgb(66, 4, 10);
+    private static readonly Color RimColor = Color.FromArgb(235, 96, 8, 18);
+    private static readonly Color TileTop = Color.FromArgb(255, 214, 30, 40);
+    private static readonly Color TileBottom = Color.FromArgb(255, 98, 6, 16);
 
     private static GraphicsPath RoundedSquare(RectangleF rect, float radius)
     {
@@ -58,9 +61,9 @@ public static class GameDropBrandTile
         return path;
     }
 
-    // Lifts the dark folds of the red artwork a little so the mark keeps its
-    // glossy depth while staying vivid on the light tile.
-    private static Bitmap EnrichMark(Bitmap source)
+    // Recolours the mark's alpha channel to porcelain white so it reads
+    // brightly on the crimson tile at every size.
+    private static Bitmap CreatePorcelainMark(Bitmap source)
     {
         var mark = new Bitmap(source.Width, source.Height, PixelFormat.Format32bppArgb);
         for (int y = 0; y < source.Height; y++)
@@ -73,18 +76,47 @@ public static class GameDropBrandTile
                     continue;
                 }
 
-                float r = c.R / 255f;
-                float t = 0.06f + 0.94f * (float)Math.Pow(r, 0.68);
-                int rr = Clamp((int)Math.Round(255f * t));
-                int gg = Clamp((int)Math.Round(Math.Min(255f, c.G * 1.2f + (rr - c.R) * 0.06f)));
-                int bb = Clamp((int)Math.Round(Math.Min(255f, c.B * 1.2f + (rr - c.R) * 0.05f)));
-                mark.SetPixel(x, y, Color.FromArgb(c.A, rr, gg, bb));
+                mark.SetPixel(x, y, Color.FromArgb(c.A, MarkColor.R, MarkColor.G, MarkColor.B));
             }
         }
         return mark;
     }
 
-    private static Bitmap RenderTile(Bitmap source, int size)
+    // A low-alpha deep-red copy of the mark, offset a hair downwards to give
+    // the porcelain mark a little depth against the bright tile.
+    private static Bitmap CreateShadowMark(Bitmap source)
+    {
+        var mark = new Bitmap(source.Width, source.Height, PixelFormat.Format32bppArgb);
+        for (int y = 0; y < source.Height; y++)
+        {
+            for (int x = 0; x < source.Width; x++)
+            {
+                Color c = source.GetPixel(x, y);
+                if (c.A == 0)
+                {
+                    continue;
+                }
+
+                int alpha = (int)Math.Round(c.A * 0.38f);
+                mark.SetPixel(x, y, Color.FromArgb(alpha, ShadowColor.R, ShadowColor.G, ShadowColor.B));
+            }
+        }
+        return mark;
+    }
+
+    private static void DrawMark(Graphics g, Bitmap mark, float size, float coverage, float offsetY)
+    {
+        float drawHeight = size * coverage;
+        float scale = drawHeight / MarkSourceHeight;
+        float destSize = 512f * scale;
+        var dest = new RectangleF(
+            size / 2f - destSize / 2f,
+            size / 2f - destSize / 2f + offsetY,
+            destSize, destSize);
+        g.DrawImage(mark, dest);
+    }
+
+    private static Bitmap RenderTileAt(Bitmap source, Bitmap porcelain, Bitmap shadow, int size)
     {
         var tile = new Bitmap(size, size, PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(tile))
@@ -103,57 +135,46 @@ public static class GameDropBrandTile
                 var oldClip = g.Clip;
                 g.SetClip(shape, CombineMode.Intersect);
 
-                // Warm porcelain tile.
-                using (var background = new LinearGradientBrush(rect,
-                    Color.FromArgb(255, 250, 248, 247),
-                    Color.FromArgb(255, 226, 211, 211), 135f))
+                // Deep crimson tile.
+                using (var background = new LinearGradientBrush(rect, TileTop, TileBottom, 45f))
                 {
                     g.FillPath(background, shape);
                 }
 
-                // Soft crimson glow behind the mark.
-                var glowRect = new RectangleF(size * 0.14f, size * 0.14f, size * 0.72f, size * 0.72f);
+                // Warm light behind the mark.
+                var glowRect = new RectangleF(size * 0.14f, size * 0.10f, size * 0.72f, size * 0.72f);
                 using (var glowPath = new GraphicsPath())
                 {
                     glowPath.AddEllipse(glowRect);
                     using (var glow = new PathGradientBrush(glowPath))
                     {
-                        glow.CenterColor = Color.FromArgb(36, 237, 76, 76);
-                        glow.SurroundColors = new[] { Color.FromArgb(0, 237, 76, 76) };
+                        glow.CenterColor = Color.FromArgb(70, 255, 96, 70);
+                        glow.SurroundColors = new[] { Color.FromArgb(0, 255, 96, 70) };
                         glow.FocusScales = new PointF(0.10f, 0.10f);
                         g.FillRectangle(glow, rect);
                     }
                 }
 
-                // Mark: 82% of the tile, slightly larger in small icon frames.
-                float coverage = size <= 24 ? 0.88f : 0.82f;
-                float drawHeight = size * coverage;
-                float scale = drawHeight / MarkBox.Height;
-                float centerX = MarkBox.X + MarkBox.Width / 2f;
-                float centerY = MarkBox.Y + MarkBox.Height / 2f;
-                var dest = new RectangleF(
-                    size / 2f - centerX * scale,
-                    size / 2f - centerY * scale,
-                    512f * scale, 512f * scale);
-
-                using (var mark = EnrichMark(source))
-                {
-                    g.DrawImage(mark, dest);
-                }
+                // Porcelain mark: 86% of the tile, slightly larger in small
+                // frames so it stays readable in Explorer and the taskbar.
+                float coverage = size <= 24 ? 0.88f : 0.86f;
+                DrawMark(g, shadow, size, coverage, size * 0.010f);
+                DrawMark(g, porcelain, size, coverage, 0f);
 
                 // Top sheen.
+                var sheenRect = new RectangleF(rect.X, rect.Y, rect.Width, rect.Height * 0.44f);
                 using (var sheen = new LinearGradientBrush(
-                    new RectangleF(rect.X, rect.Y, rect.Width, rect.Height * 0.50f),
-                    Color.FromArgb(90, 255, 255, 255),
+                    sheenRect,
+                    Color.FromArgb(32, 255, 255, 255),
                     Color.FromArgb(0, 255, 255, 255), 90f))
                 {
-                    g.FillRectangle(sheen, rect.X, rect.Y, rect.Width, rect.Height * 0.50f);
+                    g.FillRectangle(sheen, sheenRect);
                 }
 
                 g.Clip = oldClip;
 
-                float borderWidth = Math.Max(1f, size * 0.014f);
-                using (var border = new Pen(Color.FromArgb(72, 70, 28, 32), borderWidth))
+                float borderWidth = Math.Max(1f, size * 0.016f);
+                using (var border = new Pen(RimColor, borderWidth))
                 {
                     g.DrawPath(border, shape);
                 }
@@ -161,13 +182,36 @@ public static class GameDropBrandTile
                 float inset = Math.Max(1f, size * 0.018f);
                 var innerRect = new RectangleF(rect.X + inset, rect.Y + inset, rect.Width - inset * 2, rect.Height - inset * 2);
                 using (var innerShape = RoundedSquare(innerRect, Math.Max(1f, radius - inset)))
-                using (var highlight = new Pen(Color.FromArgb(120, 255, 255, 255), Math.Max(1f, size * 0.010f)))
+                using (var highlight = new Pen(Color.FromArgb(100, 255, 214, 204), Math.Max(1f, size * 0.011f)))
                 {
                     g.DrawPath(highlight, innerShape);
                 }
             }
         }
         return tile;
+    }
+
+    private static Bitmap RenderTile(Bitmap source, int size)
+    {
+        // Supersample, then shrink with high-quality bicubic so the rounded
+        // rim and the mark stay crisp at 16-64 px.
+        int scale = size <= 64 ? 4 : 2;
+        using (var porcelain = CreatePorcelainMark(source))
+        using (var shadow = CreateShadowMark(source))
+        using (var big = RenderTileAt(source, porcelain, shadow, size * scale))
+        {
+            var tile = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+            using (var g = Graphics.FromImage(tile))
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g.CompositingQuality = CompositingQuality.HighQuality;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+                g.DrawImage(big, new Rectangle(0, 0, size, size), 0, 0, big.Width, big.Height, GraphicsUnit.Pixel);
+            }
+            return tile;
+        }
     }
 
     public static byte[] RenderPng(string sourcePath, int size)

@@ -39,6 +39,7 @@ namespace GameDrop.App.ViewModels
         private string _stopTimeText;
         private string _startTimeError;
         private string _stopTimeError;
+        private bool _desktopShortcutPresent;
 
         public SettingsViewModel(
             UserPreferencesService preferences,
@@ -95,10 +96,13 @@ namespace GameDrop.App.ViewModels
             DismissUpdateCommand = new RelayCommand(
                 _ => DismissUpdateBanner(),
                 _ => ShowUpdateBanner);
+            ToggleDesktopShortcutCommand = new RelayCommand(_ => ToggleDesktopShortcut());
+            OpenRepositoryCommand = new RelayCommand(_ => OpenRepository());
 
             _preferences.PreferencesChanged += OnPreferencesChanged;
 
             RefreshLogSummary();
+            RefreshDesktopShortcutState();
             AppVersion = typeof(SettingsViewModel).Assembly.GetName().Version.ToString(3);
         }
 
@@ -530,6 +534,99 @@ namespace GameDrop.App.ViewModels
             get { return _latestUpdate == null ? string.Empty : _latestUpdate.ReleaseUrl; }
         }
 
+        /// <summary>Public GitHub repository that hosts GameDrop's source and releases.</summary>
+        public string RepositoryUrl
+        {
+            get { return _updateService.RepositoryUrl; }
+        }
+
+        public string RepositoryLabel
+        {
+            get { return _updateService.RepositorySlug; }
+        }
+
+        // ===== Desktop shortcut =====
+
+        public bool DesktopShortcutPresent
+        {
+            get { return _desktopShortcutPresent; }
+        }
+
+        public string DesktopShortcutStatus
+        {
+            get
+            {
+                return _desktopShortcutPresent
+                    ? "GameDrop.lnk is on your desktop."
+                    : "No GameDrop shortcut on your desktop yet.";
+            }
+        }
+
+        public string DesktopShortcutActionText
+        {
+            get { return _desktopShortcutPresent ? "Remove shortcut" : "Create desktop shortcut"; }
+        }
+
+        public void RefreshDesktopShortcutState()
+        {
+            _desktopShortcutPresent = DesktopShortcutService.Exists();
+            RaiseProperties(
+                "DesktopShortcutPresent",
+                "DesktopShortcutStatus",
+                "DesktopShortcutActionText");
+        }
+
+        private void ToggleDesktopShortcut()
+        {
+            if (_desktopShortcutPresent)
+            {
+                string error;
+                if (DesktopShortcutService.TryDelete(out error))
+                {
+                    _logger.Info("Settings", "Desktop shortcut removed.");
+                    RefreshDesktopShortcutState();
+                    _notifications.Show("Desktop shortcut removed.", NotificationKind.Success);
+                    return;
+                }
+
+                _logger.Warn("Settings", "The desktop shortcut could not be removed: " + error);
+                _notifications.Show(
+                    "GameDrop could not remove the desktop shortcut. " + error,
+                    NotificationKind.Warning);
+                return;
+            }
+
+            string createError;
+            if (DesktopShortcutService.TryCreate(out createError))
+            {
+                _logger.Info(
+                    "Settings",
+                    "Desktop shortcut created at " + DesktopShortcutService.GetShortcutPath() + ".");
+                RefreshDesktopShortcutState();
+                _notifications.Show("Desktop shortcut created on your desktop.", NotificationKind.Success);
+                return;
+            }
+
+            _logger.Warn("Settings", "The desktop shortcut could not be created: " + createError);
+            _notifications.Show(
+                "GameDrop could not create the desktop shortcut. " + createError,
+                NotificationKind.Warning);
+        }
+
+        private void OpenRepository()
+        {
+            var url = _updateService.RepositoryUrl;
+            try
+            {
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            }
+            catch (Exception exception)
+            {
+                _logger.Warn("Settings", "The repository link could not be opened.", exception);
+                _notifications.Show("GameDrop could not open " + url + ".", NotificationKind.Warning);
+            }
+        }
+
         /// <summary>
         /// Checks GitHub Releases for a newer version. Silent checks (run at
         /// startup) never notify or overwrite the idle status on failure.
@@ -707,6 +804,8 @@ namespace GameDrop.App.ViewModels
         public AsyncRelayCommand CheckForUpdatesCommand { get; private set; }
         public RelayCommand GetUpdateCommand { get; private set; }
         public RelayCommand DismissUpdateCommand { get; private set; }
+        public RelayCommand ToggleDesktopShortcutCommand { get; private set; }
+        public RelayCommand OpenRepositoryCommand { get; private set; }
 
         // ===== Local logs =====
 
@@ -931,6 +1030,11 @@ namespace GameDrop.App.ViewModels
             }
 
             _selectedCategory = normalized;
+            if (string.Equals(normalized, AboutCategory, StringComparison.Ordinal))
+            {
+                RefreshDesktopShortcutState();
+            }
+
             RaiseProperties(
                 "SelectedCategory",
                 "IsFolderCategorySelected",
@@ -947,6 +1051,7 @@ namespace GameDrop.App.ViewModels
             RefreshInstallModeState();
             RefreshScheduleState();
             RefreshLogSummary();
+            RefreshDesktopShortcutState();
             return Task.CompletedTask;
         }
 

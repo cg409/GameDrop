@@ -847,6 +847,55 @@
                                        FontSize="12"
                                        Foreground="{StaticResource TextMutedBrush}" />
                         </Grid>
+
+                        <Button Style="{StaticResource SettingsActionButton}"
+                                Command="{Binding OpenRepositoryCommand}"
+                                HorizontalAlignment="Left"
+                                Margin="0,14,0,0"
+                                AutomationProperties.Name="Open the GameDrop repository on GitHub">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconArrowUpRight}"
+                                      Style="{StaticResource IconPath}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.6"
+                                      Width="12" Height="12"
+                                      VerticalAlignment="Center" />
+                                <TextBlock FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           Margin="7,0,0,0"
+                                           VerticalAlignment="Center">
+                                    <Run Text="GitHub · " /><Run Text="{Binding RepositoryLabel, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SettingsCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Desktop shortcut"
+                                           Style="{StaticResource SettingsCardTitle}" />
+                                <TextBlock Text="{Binding DesktopShortcutStatus}"
+                                           Style="{StaticResource MutedText}"
+                                           FontSize="12.5"
+                                           LineHeight="18.5"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,16,0" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Style="{StaticResource SettingsActionButton}"
+                                    Command="{Binding ToggleDesktopShortcutCommand}"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="Toggle the GameDrop desktop shortcut">
+                                <TextBlock Text="{Binding DesktopShortcutActionText}" />
+                            </Button>
+                        </Grid>
                     </StackPanel>
                 </Border>
 

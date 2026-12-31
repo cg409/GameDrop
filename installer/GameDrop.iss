@@ -53,7 +53,10 @@ MinVersion=6.1sp1
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
+; Checked by default so a normal install always leaves a GameDrop icon on
+; the desktop. The app also creates the same per-user shortcut on first run
+; when it is missing, so portable copies get the icon too.
+Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional shortcuts:"
 
 [Files]
 ; scripts\build-release.ps1 publishes the app here, drops *.pdb files and adds

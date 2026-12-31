@@ -22,6 +22,7 @@ namespace GameDrop.App
         private UserPreferencesService _preferences;
         private string _pendingMagnetUri;
         private bool _firstRunDefaultsApplied;
+        private bool _desktopShortcutCreated;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -89,8 +90,10 @@ namespace GameDrop.App
                 if (isFreshInstall)
                 {
                     // A fresh install starts with Auto installation and magnet
-                    // handling already enabled; a one-time notice explains it.
+                    // handling already enabled and puts a GameDrop shortcut on
+                    // the desktop; a one-time notice explains it.
                     _firstRunDefaultsApplied = preferences.ApplyFirstRunDefaults();
+                    _desktopShortcutCreated = DesktopShortcutService.EnsureCreated(_logger);
                 }
 
                 _preferences = preferences;
@@ -301,8 +304,9 @@ namespace GameDrop.App
 
         /// <summary>
         /// Tells the user on a fresh install that Auto installation and magnet
-        /// handling are already on, and where to change them. Shown once,
-        /// inside the main window, after which the notice flag is saved.
+        /// handling are already on, where to change them and (when one was
+        /// created) that a desktop shortcut is waiting on the desktop. Shown
+        /// once, inside the main window, after which the notice flag is saved.
         /// </summary>
         private async Task ShowFirstRunDefaultsNoticeAsync()
         {
@@ -315,11 +319,17 @@ namespace GameDrop.App
 
             try
             {
+                var message = "Auto installation is on: finished downloads install right away with the options you chose before the download.\n\n"
+                    + "GameDrop also handles magnet links, so links you click open straight in GameDrop for review before anything downloads.\n\n"
+                    + "Both are already on. You can change them any time in Settings (Ctrl+,).";
+                if (_desktopShortcutCreated)
+                {
+                    message += "\n\nA GameDrop shortcut was added to your desktop.";
+                }
+
                 await _main.Dialog.ShowMessageAsync(
                     "GameDrop is ready to go",
-                    "Auto installation is on: finished downloads install right away with the options you chose before the download.\n\n"
-                    + "GameDrop also handles magnet links, so links you click open straight in GameDrop for review before anything downloads.\n\n"
-                    + "Both are already on. You can change them any time in Settings (Ctrl+,).",
+                    message,
                     "Got it",
                     "FIRST RUN");
             }

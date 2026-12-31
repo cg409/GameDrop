@@ -681,80 +681,6 @@
     render();
   }
 
-  /* ---------- Honest ETA demo ---------- */
-  function initEtaDemo() {
-    var demo = $('#etaDemo');
-    if (!demo) return;
-    var btn = $('#etaStall');
-    var label = $('#etaLabel');
-    var value = $('#etaValue');
-    var reassure = $('#etaReassure');
-    var readout = $('.eta-readout', demo);
-    if (!btn || !label || !value || !reassure || !readout) return;
-
-    var remaining = 760;
-    var countdown = 0;
-    var stalled = false;
-
-    function fmt(sec) {
-      return Math.floor(sec / 60) + ':' + pad2(sec % 60);
-    }
-    function paint() { value.textContent = fmt(remaining); }
-    function tick() {
-      remaining -= 1;
-      if (remaining < 0) remaining = 760;
-      if (!stalled) paint();
-    }
-    function startCountdown() {
-      if (prefersReduced() || countdown || stalled) return;
-      countdown = setInterval(tick, 1000);
-      paint();
-    }
-    function stopCountdown() {
-      if (countdown) { clearInterval(countdown); countdown = 0; }
-    }
-    function setButton(text) {
-      btn.innerHTML = '<svg class="icon"><use href="#i-alert"/></svg>' + text;
-    }
-
-    reassure.setAttribute('aria-live', 'polite');
-
-    btn.addEventListener('click', function () {
-      if (stalled) return;
-      stalled = true;
-      stopCountdown();
-      readout.classList.add('is-stall');
-      label.textContent = 'Status';
-      value.textContent = 'Still working…';
-      reassure.textContent = 'No bytes written for 30 seconds. The installer is still running — not frozen.';
-      btn.disabled = true;
-      setButton('Stall running…');
-      setTimeout(function () {
-        stalled = false;
-        readout.classList.remove('is-stall');
-        label.textContent = 'Remaining';
-        paint();
-        reassure.textContent = 'Back to normal — the countdown resumed where it left off.';
-        btn.disabled = false;
-        setButton('Simulate a 30-second stall');
-        if (!prefersReduced()) startCountdown();
-      }, prefersReduced() ? 1500 : 3800);
-    });
-
-    paint();
-    if ('IntersectionObserver' in window && !prefersReduced()) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) startCountdown();
-          else if (!stalled) stopCountdown();
-        });
-      }, { threshold: 0.3 });
-      io.observe(demo);
-    } else if (!prefersReduced()) {
-      startCountdown();
-    }
-  }
-
   /* ---------- Screenshot gallery tabs ---------- */
   function initGallery() {
     var gallery = $('#gallery');
@@ -926,7 +852,6 @@
       ['magnet-demo', initMagnetDemo],
       ['deps-demo', initDepsDemo],
       ['schedule-demo', initScheduleDemo],
-      ['eta-demo', initEtaDemo],
       ['gallery', initGallery],
       ['faq', initFaq],
       ['copy-hash', initCopyHash],

@@ -125,9 +125,14 @@ namespace GameDrop.App.Services
             get { return _owner + "/" + _repository; }
         }
 
+        public string RepositoryUrl
+        {
+            get { return "https://github.com/" + _owner + "/" + _repository; }
+        }
+
         public string ReleasesPageUrl
         {
-            get { return "https://github.com/" + _owner + "/" + _repository + "/releases/latest"; }
+            get { return RepositoryUrl + "/releases/latest"; }
         }
 
         public string LatestReleaseApiUrl

@@ -3,13 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GameDrop — Drop the link. Launch the game.</title>
-  <meta name="description" content="GameDrop is a calm, local Windows downloader that turns magnet links and direct downloads into installed, ready-to-play games. Review first, honest progress, no account. Powered by G-Kit.">
+  <title>G-Kit · GameDrop — Drop the link. Launch the game.</title>
+  <meta name="description" content="G-Kit is the home of GameDrop, a calm Windows downloader that turns magnet links and direct downloads into installed, ready-to-play games. Review first, honest progress, no account.">
   <meta name="theme-color" content="#08090d">
-  <meta property="og:title" content="GameDrop — Drop the link. Launch the game.">
-  <meta property="og:description" content="Magnet and direct downloads for Windows with review-first links, auto installation, runtime checks and honest progress. Powered by G-Kit.">
+  <meta property="og:title" content="G-Kit · GameDrop — Drop the link. Launch the game.">
+  <meta property="og:description" content="GameDrop by G-Kit: magnet and direct downloads for Windows with review-first links, auto installation, runtime checks and honest progress. Free, local, no account.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/img/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="G-Kit · GameDrop — Drop the link. Launch the game.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/img/gamedrop.ico" sizes="any">
   <link rel="icon" type="image/png" href="assets/img/gamedrop-tile.png">
   <script>document.documentElement.classList.add('js');</script>
@@ -30,9 +34,7 @@
     <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4H5ZM5 8h4m6 0h4"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.8v5.4c0 4.3 2.8 7.8 7 9.8 4.2-2 7-5.5 7-9.8V5.8L12 3Z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></symbol>
-    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 8.5 4.7L12 12.4 3.5 7.7 12 3Zm-8.5 8.4L12 16.1l8.5-4.7M3.5 15.7 12 20.4l8.5-4.7"/></symbol>
     <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.6"/><rect x="10" y="10" width="4" height="4" rx=".6"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></symbol>
-    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2.5 5 13.2h5.6L10 21.5l8.2-10.9h-5.7L13 2.5Z"/></symbol>
     <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.2A1.7 1.7 0 0 1 5.2 5.5h4.1l2 2.3h7.5a1.7 1.7 0 0 1 1.7 1.7v7.8a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7V7.2Z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.6A1.6 1.6 0 0 0 13.9 5H6.6A1.6 1.6 0 0 0 5 6.6v7.3a1.6 1.6 0 0 0 1.6 1.6h1.9"/></symbol>
@@ -43,10 +45,7 @@
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 0 0 5.9 6.6L4 8.5M4 4v4.5h4.5M4 12.5a8 8 0 0 0 14.1 4.9L20 15.5M20 20v-4.5h-4.5"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 19.5h18L12 4Z"/><path d="M12 10v4.2M12 17.1v.2"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.9v.2"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5m0 0-6 6m6-6 6 6"/></symbol>
-    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16.5a8.5 8.5 0 1 1 16 0"/><path d="m12 14 4-4.5"/><circle cx="12" cy="15" r="1.4"/></symbol>
-    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2.6"/></symbol>
     <symbol id="i-window" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9.2h17M6.8 7.1h.2M9.4 7.1h.2"/></symbol>
     <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 8 4.2v9.6L12 21l-8-4.2V7.2L12 3Zm-8 4.2 8 4.2 8-4.2M12 11.4V21"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m7.5 9.5 3 2.5-3 2.5M12.5 15h4"/></symbol>
@@ -56,11 +55,11 @@
   <!-- ============ HEADER ============ -->
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="GameDrop home">
+      <a class="brand" href="#top" aria-label="G-Kit home">
         <img class="brand-tile" src="assets/img/gamedrop-tile.png" width="36" height="36" alt="">
         <span class="brand-text">
-          <span class="brand-name">GameDrop</span>
-          <span class="brand-sub">powered by G-Kit</span>
+          <span class="brand-name">G-Kit</span>
+          <span class="brand-sub">GameDrop for Windows</span>
         </span>
       </a>
 
@@ -70,6 +69,7 @@
         <a href="#inside" data-nav>Inside the app</a>
         <a href="#download" data-nav>Download</a>
         <a href="#faq" data-nav>FAQ</a>
+        <a href="https://github.com/cg409/GameDrop" target="_blank" rel="noopener">GitHub</a>
         <a class="nav-download-mobile" href="#download">Download v0.2.0</a>
       </nav>
 
@@ -99,24 +99,25 @@
       <div class="container hero-inner">
         <div class="hero-copy">
           <p class="eyebrow" data-reveal>
-            <span class="eyebrow-dot"></span>Magnet + direct downloader for Windows
+            <span class="eyebrow-dot"></span>G-Kit · GameDrop for Windows
             <span class="eyebrow-sep">/</span>
-            <span class="eyebrow-gkit">powered by G-Kit</span>
+            <span class="eyebrow-gkit">magnet + direct downloader</span>
           </p>
           <h1 data-reveal style="--d:.06s">
             Drop the link.<br>
             <span class="title-grad">Launch the game.</span>
           </h1>
           <p class="lede" data-reveal style="--d:.12s">
-            GameDrop turns magnet links and direct downloads into installed, ready-to-play
-            games — with a review step first, live progress you can trust, and no account in sight.
+            GameDrop is the one tool under G-Kit: it turns magnet links and direct downloads
+            into installed, ready-to-play games — with a review step first, live progress you
+            can trust, and no account in sight.
           </p>
           <div class="hero-actions" data-reveal style="--d:.18s">
             <a class="btn btn-primary btn-lg" href="#download">
               <svg class="icon"><use href="#i-download"/></svg>
               <span class="btn-stack">
                 <span class="btn-title">Download for Windows</span>
-                <span class="btn-sub">Portable ZIP · 4.58 MiB · v0.2.0</span>
+                <span class="btn-sub">Portable ZIP · 4.67 MiB · v0.2.0</span>
               </span>
             </a>
             <a class="btn btn-ghost btn-lg" href="#inside">
@@ -182,11 +183,9 @@
           <li>Direct downloads resume from disk</li>
           <li>Auto installation approved once</li>
           <li>Runtime dependencies checked</li>
-          <li>Live extraction progress</li>
           <li>24-hour download schedule</li>
-          <li>Honest ETA &amp; stall reassurance</li>
           <li>Close guard during installs</li>
-          <li>Serverless update checks</li>
+          <li>Desktop shortcut on first run</li>
           <li>Local files · No account</li>
         </ul>
       </div>
@@ -450,30 +449,8 @@
             </div>
           </article>
 
-          <!-- Install engine -->
-          <article class="card card-engine span-5" data-reveal style="--d:.08s">
-            <div class="card-head">
-              <span class="card-icon"><svg class="icon"><use href="#i-layers"/></svg></span>
-              <span class="card-tag">Install engine</span>
-            </div>
-            <h3>Real extraction progress, not a guess</h3>
-            <p>FitGirl repacks install through the bundled <code>arc-unpack</code> 1.0.15 engine, which reports live extraction jobs, speed and ETA. Verification bytes never inflate the bar. Other Inno Setup installers — and FitGirl repacks when the engine is missing — fall back to a silent Inno Setup run with estimated progress.</p>
-            <div class="demo demo-engine" aria-hidden="true">
-              <div class="de-row">
-                <div class="de-head"><span>arc-unpack · live extraction</span><em>74.2%</em></div>
-                <div class="de-bar live"><span></span></div>
-                <div class="de-meta">Extracting fg-02.bin · 64.2 MB/s · ETA 0:42</div>
-              </div>
-              <div class="de-row">
-                <div class="de-head"><span>Inno Setup · estimated fallback</span><em>41.8%</em></div>
-                <div class="de-bar est"><span></span></div>
-                <div class="de-meta">Installing… · progress stays determinate and always moving</div>
-              </div>
-            </div>
-          </article>
-
           <!-- Schedule -->
-          <article class="card card-schedule span-6" data-reveal>
+          <article class="card card-schedule span-5" data-reveal>
             <div class="card-head">
               <span class="card-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
               <span class="card-tag">Download schedule</span>
@@ -502,47 +479,6 @@
                 </label>
               </div>
               <div class="demo-foot"><span class="demo-note">Interactive demo.</span> Times use your PC&rsquo;s local clock; invalid text shows an inline error and keeps the saved value.</div>
-            </div>
-          </article>
-
-          <!-- ETA honesty -->
-          <article class="card card-eta span-6" data-reveal style="--d:.08s">
-            <div class="card-head">
-              <span class="card-icon"><svg class="icon"><use href="#i-gauge"/></svg></span>
-              <span class="card-tag">Honest feedback</span>
-            </div>
-            <h3>An ETA that doesn&rsquo;t panic — or lie</h3>
-            <p>A momentary dip can&rsquo;t turn the installer&rsquo;s ETA into &ldquo;85 days&rdquo;. Implausible jumps are ignored while the previous countdown keeps running; only a sustained slowdown is adopted. If writing pauses for 30 seconds, the ETA becomes <strong>Still working…</strong> with a short reassurance. For transfers, &ldquo;slow&rdquo; is judged against your own learned connection speed.</p>
-            <div class="demo demo-eta" id="etaDemo">
-              <div class="eta-graph">
-                <svg viewBox="0 0 420 120" preserveAspectRatio="none" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="etaFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stop-color="#ff4752" stop-opacity=".28"/>
-                      <stop offset="1" stop-color="#ff4752" stop-opacity="0"/>
-                    </linearGradient>
-                  </defs>
-                  <g class="grid-lines">
-                    <line x1="0" y1="30" x2="420" y2="30"/><line x1="0" y1="60" x2="420" y2="60"/><line x1="0" y1="90" x2="420" y2="90"/>
-                  </g>
-                  <path class="eta-area" d="M0,74 C30,70 45,78 70,72 S110,66 140,70 S175,62 205,66 S240,60 270,64 S305,58 335,62 S380,56 420,60 L420,120 L0,120 Z" fill="url(#etaFill)"/>
-                  <path class="eta-raw" d="M0,74 L28,70 L44,24 L58,76 L86,68 L102,104 L118,70 L150,64 L170,34 L186,68 L214,62 L244,90 L260,64 L292,60 L318,26 L334,62 L366,58 L392,82 L420,60"/>
-                  <path class="eta-smooth" d="M0,74 C30,70 45,78 70,72 S110,66 140,70 S175,62 205,66 S240,60 270,64 S305,58 335,62 S380,56 420,60"/>
-                  <circle class="eta-dot" cx="420" cy="60" r="4"/>
-                </svg>
-                <div class="eta-legend">
-                  <span><i class="lg-smooth"></i>GameDrop ETA</span>
-                  <span><i class="lg-raw"></i>Raw installer jumps</span>
-                </div>
-              </div>
-              <div class="eta-readout" id="etaReadout">
-                <div class="eta-readout-main">
-                  <span class="eta-label" id="etaLabel">Remaining</span>
-                  <span class="eta-value" id="etaValue">12:40</span>
-                </div>
-                <div class="eta-reassure" id="etaReassure">A dip was ignored — the countdown keeps running.</div>
-              </div>
-              <button class="mini-btn eta-btn" id="etaStall" type="button"><svg class="icon"><use href="#i-alert"/></svg>Simulate a 30-second stall</button>
             </div>
           </article>
 
@@ -596,31 +532,6 @@
               <div class="tree-row indent"><span>torrent-cache\</span><em>metadata &amp; resume</em></div>
             </div>
           </article>
-
-          <!-- Updates -->
-          <article class="card card-updates span-12 glow-card" data-reveal>
-            <div class="updates-copy">
-              <div class="card-head">
-                <span class="card-icon"><svg class="icon"><use href="#i-spark"/></svg></span>
-                <span class="card-tag">Updates</span>
-              </div>
-              <h3>Serverless update checks</h3>
-              <p>Once at startup, GameDrop asks the public GitHub releases API whether a newer version exists and compares tags with the running build. If there is one, a slim banner above the workspace offers <strong>Download update</strong> or <strong>Open release page</strong>; Settings → About &amp; privacy has a manual <strong>Check for updates</strong>. No backend of ours sits in between — and if GitHub is unreachable or no release exists, nothing interrupts you.</p>
-            </div>
-            <div class="demo demo-update" aria-hidden="true">
-              <div class="up-banner">
-                <span class="up-icon"><svg class="icon"><use href="#i-download"/></svg></span>
-                <span class="up-text"><b>Update available</b><em>A newer GameDrop release is on GitHub.</em></span>
-                <span class="up-actions"><span class="guard-btn primary">Download update</span><span class="guard-btn">Later</span></span>
-              </div>
-              <div class="up-console">
-                <div class="console-row"><span class="c-key">endpoint</span><span class="c-val">api.github.com · latest release</span></div>
-                <div class="console-row"><span class="c-key">backend</span><span class="c-val">None · direct from your PC to GitHub</span></div>
-                <div class="console-row"><span class="c-key">quiet</span><span class="c-val">No banner when offline or up to date</span></div>
-              </div>
-              <div class="up-caption">Example banner — shown only when a newer release is actually published.</div>
-            </div>
-          </article>
         </div>
       </div>
     </section>
@@ -663,7 +574,7 @@
             </button>
             <button class="g-tab" type="button" role="tab" id="g-tab-6" aria-controls="g-panel-6" aria-selected="false" tabindex="-1" data-gallery="6">
               <span class="g-idx">06</span>
-              <span class="g-copy"><span class="g-title">About &amp; privacy</span><span class="g-sub">Version, updates, local logs and clearing</span></span>
+              <span class="g-copy"><span class="g-title">About &amp; privacy</span><span class="g-sub">Version, desktop shortcut, local logs and clearing</span></span>
               <svg class="icon g-chev"><use href="#i-arrow"/></svg>
             </button>
           </div>
@@ -711,10 +622,10 @@
                 </div>
               </div>
               <div class="g-shot" id="g-panel-6" role="tabpanel" aria-labelledby="g-tab-6" data-shot="6" hidden>
-                <img src="assets/img/shot-about.png" width="1600" height="1025" loading="lazy" alt="GameDrop Settings open on the About and privacy category showing the logo tile, Version 0.2.0, Updates card, data summary and logs card.">
+                <img src="assets/img/shot-about.png" width="1600" height="1025" loading="lazy" alt="GameDrop Settings open on the About and privacy category showing the crimson G-Kit logo tile, Version 0.2.0, the GitHub link, Desktop shortcut card, Updates card, privacy summary and logs card.">
                 <div class="g-caption">
                   <h3>About &amp; privacy: nothing hidden</h3>
-                  <p>Version and requirements, the manual Check for updates button, a plain summary of what stays on this PC, and the log files GameDrop and its installers wrote — with Clear all logs after an in-window confirmation. Downloads, installed games, settings and queue are left untouched.</p>
+                  <p>Version and requirements, the GitHub link, the desktop shortcut toggle, a plain summary of what stays on this PC, and the log files GameDrop and its installers wrote — with Clear all logs after an in-window confirmation. Downloads, installed games, settings and queue are left untouched.</p>
                 </div>
               </div>
             </div>
@@ -735,14 +646,14 @@
           <div class="download-copy" data-reveal>
             <p class="kicker">// Download</p>
             <h2>Ready when<br>you are.</h2>
-            <p class="section-sub">One portable ZIP. Unzip it, run <code>GameDrop.exe</code>, and turn your next link into a finished install. No setup wizard, no account, no background service.</p>
+            <p class="section-sub">One portable ZIP, also attached to the <a href="https://github.com/cg409/GameDrop/releases/tag/v0.2.0" target="_blank" rel="noopener">v0.2.0 release on GitHub</a>. Unzip it, run <code>GameDrop.exe</code>, and turn your next link into a finished install. No setup wizard, no account, no background service.</p>
 
             <div class="download-actions">
               <a class="btn btn-primary btn-xl" href="assets/downloads/GameDrop-0.2.0-portable.zip" download>
                 <svg class="icon"><use href="#i-download"/></svg>
                 <span class="btn-stack">
                   <span class="btn-title">Download GameDrop 0.2.0</span>
-                  <span class="btn-sub">Portable ZIP · 4.58 MiB · 27 files</span>
+                  <span class="btn-sub">Portable ZIP · 4.67 MiB · 27 files</span>
                 </span>
               </a>
               <a class="btn btn-ghost btn-lg" href="assets/downloads/README.txt" target="_blank" rel="noopener">
@@ -780,8 +691,8 @@
 
             <dl class="rc-rows">
               <div><dt>File</dt><dd>GameDrop-0.2.0-portable.zip</dd></div>
-              <div><dt>Size</dt><dd>4,800,304 bytes <span class="muted">(4.58 MiB)</span></dd></div>
-              <div><dt>Unpacked</dt><dd>27 files · 10.59 MiB</dd></div>
+              <div><dt>Size</dt><dd>4,901,031 bytes <span class="muted">(4.67 MiB)</span></dd></div>
+              <div><dt>Unpacked</dt><dd>27 files · 10.69 MiB</dd></div>
               <div><dt>Requirements</dt><dd>Windows 7 SP1 – 11 · .NET Framework 4.8</dd></div>
               <div><dt>Install</dt><dd>Portable ZIP — unzip and run</dd></div>
               <div><dt>Signing</dt><dd><span class="tag-warn">Unsigned build</span></dd></div>
@@ -790,11 +701,11 @@
             <div class="rc-hash">
               <div class="rc-hash-head">
                 <span>SHA-256</span>
-                <button class="copy-btn" id="copyHash" type="button" data-hash="f3d64066d0b7947bbb72c0dde0f7b80042af48478f93fb58fcc1c9cdd6086a47">
+                <button class="copy-btn" id="copyHash" type="button" data-hash="43f1773f3275c9651a5586d5b89f6c56706cc72e2b7c406036e23d4365650a68">
                   <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
                 </button>
               </div>
-              <code class="hash-value" id="hashValue">f3d64066d0b7947bbb72c0dde0f7b80042af48478f93fb58fcc1c9cdd6086a47</code>
+              <code class="hash-value" id="hashValue">43f1773f3275c9651a5586d5b89f6c56706cc72e2b7c406036e23d4365650a68</code>
               <p class="hash-note"><svg class="icon"><use href="#i-check"/></svg>Matches <code>SHA256SUMS.txt</code> in <code>artifacts\</code> of the build.</p>
             </div>
 
@@ -802,6 +713,8 @@
               <a href="assets/downloads/SHA256SUMS.txt" target="_blank" rel="noopener"><svg class="icon"><use href="#i-terminal"/></svg>SHA256SUMS.txt</a>
               <a href="assets/downloads/README.txt" target="_blank" rel="noopener"><svg class="icon"><use href="#i-window"/></svg>README.txt</a>
               <a href="assets/downloads/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener"><svg class="icon"><use href="#i-package"/></svg>Third-party notices</a>
+              <a href="https://github.com/cg409/GameDrop/releases/tag/v0.2.0" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>GitHub release · v0.2.0</a>
+              <a href="https://github.com/cg409/GameDrop" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>Source on GitHub</a>
             </div>
           </aside>
         </div>
@@ -814,7 +727,7 @@
           <div class="gtn-grid">
             <div class="gtn-item">
               <b>Portable only in 0.2.0</b>
-              <p>This drop ships as a portable ZIP. There is no setup EXE, no background service and no registryRun key — unzip it and run it.</p>
+              <p>This drop ships as a portable ZIP only — the same file attached to the GitHub v0.2.0 release. There is no setup EXE, no background service and no Run key: unzip it and run it. On first launch GameDrop adds a desktop shortcut, which Settings → About &amp; privacy can add or remove later.</p>
             </div>
             <div class="gtn-item">
               <b>Unsigned, so verify the hash</b>
@@ -825,8 +738,8 @@
               <p>Windows requires administrator consent to install a game or a missing runtime. GameDrop shows it once per installation and cannot bypass it.</p>
             </div>
             <div class="gtn-item">
-              <b>Updates stay quiet until there&rsquo;s something to say</b>
-              <p>GameDrop checks the public GitHub releases API once at startup. No release published, no connection, or already up to date? Nothing interrupts you.</p>
+              <b>Open source on GitHub</b>
+              <p>Source, issues and release notes live at <a href="https://github.com/cg409/GameDrop" target="_blank" rel="noopener">github.com/cg409/GameDrop</a>. The v0.2.0 release carries the same portable ZIP as this page — compare the SHA-256 with the note on the release if you download it from GitHub.</p>
             </div>
           </div>
         </div>
@@ -851,7 +764,7 @@
               <span>Is GameDrop free? What&rsquo;s the catch?</span><i class="faq-plus" aria-hidden="true"></i>
             </button>
             <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1">
-              <div class="faq-a-inner"><p>GameDrop is free and runs entirely on your PC. There is no account, no subscription, no advertising and no telemetry. GameDrop is built on <strong>G-Kit</strong>, the design and engineering foundation behind its palette, motion language and brand mark — which is why the app says &ldquo;powered by G-Kit&rdquo;.</p></div>
+              <div class="faq-a-inner"><p>GameDrop is free and runs entirely on your PC. There is no account, no subscription, no advertising and no telemetry. GameDrop is the one tool under <strong>G-Kit</strong>, the top-level name behind its brand, design system and motion language — which is why the app says &ldquo;powered by G-Kit&rdquo;.</p></div>
             </div>
           </div>
           <div class="faq-item">
@@ -918,6 +831,14 @@
               <div class="faq-a-inner"><p>The 0.2.0 binaries are not code-signed, so Windows SmartScreen may ask you to confirm before running <code>GameDrop.exe</code>. That&rsquo;s expected for an unsigned build: compare the SHA-256 shown on this page with the downloaded ZIP to make sure you have the exact file from this release.</p></div>
             </div>
           </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a10" id="faq-q10">
+              <span>Where can I find the source and releases?</span><i class="faq-plus" aria-hidden="true"></i>
+            </button>
+            <div class="faq-a" id="faq-a10" role="region" aria-labelledby="faq-q10">
+              <div class="faq-a-inner"><p>GameDrop is public on GitHub at <a href="https://github.com/cg409/GameDrop" target="_blank" rel="noopener">github.com/cg409/GameDrop</a>, with releases at <a href="https://github.com/cg409/GameDrop/releases" target="_blank" rel="noopener">github.com/cg409/GameDrop/releases</a>. The current release is <a href="https://github.com/cg409/GameDrop/releases/tag/v0.2.0" target="_blank" rel="noopener">v0.2.0</a>.</p></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -929,7 +850,7 @@
           <img src="assets/img/gamedrop-tile.png" width="64" height="64" alt="">
           <div>
             <h2>Your next install is one link away.</h2>
-            <p>Portable ZIP for Windows · 4.58 MiB · v0.2.0</p>
+            <p>GameDrop by G-Kit · Portable ZIP for Windows · 4.67 MiB · v0.2.0</p>
           </div>
         </div>
         <div class="closing-actions">
@@ -946,14 +867,14 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="#top" aria-label="GameDrop home">
+        <a class="brand" href="#top" aria-label="G-Kit home">
           <img class="brand-tile" src="assets/img/gamedrop-tile.png" width="40" height="40" alt="">
           <span class="brand-text">
-            <span class="brand-name">GameDrop</span>
-            <span class="brand-sub">powered by G-Kit</span>
+            <span class="brand-name">G-Kit</span>
+            <span class="brand-sub">GameDrop for Windows</span>
           </span>
         </a>
-        <p>A calm, local magnet and direct downloader for Windows that takes games from link to installed — with honest feedback and no account in sight.</p>
+        <p>G-Kit is the top-level name, and GameDrop is its one tool — a calm magnet and direct downloader for Windows that takes games from link to installed, with honest feedback and no account in sight.</p>
       </div>
 
       <nav class="footer-col" aria-label="Explore">
@@ -965,23 +886,25 @@
         <a href="#faq">FAQ</a>
       </nav>
 
-      <nav class="footer-col" aria-label="Release files">
-        <h3>Release files</h3>
+      <nav class="footer-col" aria-label="Release files and source">
+        <h3>Release &amp; source</h3>
         <a href="assets/downloads/GameDrop-0.2.0-portable.zip" download>Portable ZIP · v0.2.0</a>
         <a href="assets/downloads/SHA256SUMS.txt" target="_blank" rel="noopener">SHA-256 checksum</a>
         <a href="assets/downloads/README.txt" target="_blank" rel="noopener">User guide (README)</a>
         <a href="assets/downloads/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Third-party notices</a>
+        <a href="https://github.com/cg409/GameDrop/releases/tag/v0.2.0" target="_blank" rel="noopener">GitHub release · v0.2.0</a>
+        <a href="https://github.com/cg409/GameDrop" target="_blank" rel="noopener">Source on GitHub</a>
       </nav>
 
       <div class="footer-col footer-meta">
-        <h3>Built on G-Kit</h3>
-        <p>GameDrop uses G-Kit for its design system, motion language and porcelain brand tile. One accent, quiet surfaces, motion that explains.</p>
+        <h3>One tool: GameDrop</h3>
+        <p>One tool, one accent: GameDrop, built on G-Kit&rsquo;s design system, motion language and crimson brand tile. Quiet surfaces, motion that explains, nothing invented ahead of time.</p>
         <span class="footer-ver"><span class="dot"></span>Version 0.2.0 · Windows 7 SP1 – 11</span>
       </div>
     </div>
 
     <div class="container footer-bottom">
-      <p>© 2026 GameDrop. GameDrop does not host, index or search for torrents; it only handles links you choose to open. Third-party components are credited in <a href="assets/downloads/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">THIRD-PARTY-NOTICES.txt</a>.</p>
+      <p>© 2026 G-Kit · GameDrop is the one tool under G-Kit. GameDrop does not host, index or search for torrents; it only handles links you choose to open. Third-party components are credited in <a href="assets/downloads/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">THIRD-PARTY-NOTICES.txt</a>.</p>
       <p class="footer-shortcuts"><kbd>Ctrl</kbd>+<kbd>N</kbd> add link&nbsp;&nbsp;·&nbsp;&nbsp;<kbd>Ctrl</kbd>+<kbd>,</kbd> settings&nbsp;&nbsp;·&nbsp;&nbsp;<kbd>Esc</kbd> close prompt</p>
     </div>
   </footer>

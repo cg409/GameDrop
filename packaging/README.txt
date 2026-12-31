@@ -9,22 +9,32 @@ download. GameDrop only shows your transfers and a few settings.
 
 Requirements
 ------------
-- Windows 10 or Windows 11.
-- .NET Framework 4.8. Current Windows 10 and Windows 11 already include
-  it; on older Windows versions install it from
+- Windows 7 SP1 through Windows 11.
+- .NET Framework 4.8. Windows 10 (version 1903 or newer) and Windows 11
+  already include it; on Windows 7 SP1, Windows 8.1 and older Windows 10
+  install it from
   https://dotnet.microsoft.com/download/dotnet-framework/net48
 
 
 Run GameDrop
 ------------
-Installer:  run GameDrop-Setup-0.2.0.exe, then start GameDrop from the
-            Start menu (a desktop shortcut is optional).
+Installer:  run GameDrop-Setup-0.2.0.exe. Setup creates a GameDrop
+            desktop shortcut by default (clear the "Create a desktop
+            shortcut" task if you do not want one), then start GameDrop
+            from the Start menu or the desktop shortcut.
 Portable:   unzip the whole archive anywhere and run GameDrop.exe.
-            Keep every DLL next to GameDrop.exe.
+            Keep every DLL next to GameDrop.exe. On the first launch
+            GameDrop adds a GameDrop shortcut to your desktop.
+
+The desktop shortcut points at the GameDrop.exe you installed or
+unzipped. You can add or remove it later in Settings (Ctrl+,) > About &
+privacy > Desktop shortcut: "Create desktop shortcut" puts GameDrop.lnk
+back on your desktop, "Remove shortcut" deletes it.
 
 On the first launch GameDrop is already ready to go: Auto installation
 and magnet-link handling are both on, and a one-time "GameDrop is ready
-to go" card explains what that means. Finished downloads install with
+to go" card explains what that means. The same card mentions the desktop
+shortcut when GameDrop just created one. Finished downloads install with
 the options you pick when the download starts, and magnet links you
 click open in GameDrop for review before anything is downloaded. Both
 switches can be changed any time in Settings (Ctrl+,).
@@ -260,15 +270,18 @@ ProgId, registration or magnet choice.
 Uninstalling
 ------------
 Installer: open Windows Settings > Apps > Installed apps > GameDrop >
-           Uninstall. The uninstaller removes the per-user magnet
-           registration and the GameDrop magnet choice (again only while
-           they belong to GameDrop) and asks whether to delete
-           %LOCALAPPDATA%\GameDrop as well (the default is to keep your
-           settings, queue and logs).
+           Uninstall. The uninstaller removes the desktop shortcut Setup
+           created (if any), the per-user magnet registration and the
+           GameDrop magnet choice (again only while they belong to
+           GameDrop) and asks whether to delete %LOCALAPPDATA%\GameDrop
+           as well (the default is to keep your settings, queue and
+           logs).
 Portable:  in GameDrop open Settings, turn "Open magnet links in
            GameDrop" off, close GameDrop, then delete the GameDrop
            folder. Delete %LOCALAPPDATA%\GameDrop too if you do not want
-           to keep your queue, settings and logs.
+           to keep your queue, settings and logs. A desktop shortcut
+           created from Settings can be removed there first; a shortcut
+           made by Setup or on first launch is safe to delete by hand.
 
 
 Troubleshooting
@@ -301,12 +314,15 @@ Troubleshooting
 - Game repacks can be large. GameDrop refuses to start a download when
   the selected drive does not have enough free space for the selected
   files.
-- Updates: GameDrop checks the project's GitHub Releases page when it
-  starts and shows a slim banner above the workspace when a newer
-  release exists, with a button to open the release or download the
-  update. Settings > About & privacy has "Check for updates" and shows
-  the result. If GitHub cannot be reached, GameDrop stays quiet and
-  keeps working normally.
+- Updates: GameDrop checks the public GitHub repository
+  (https://github.com/cg409/GameDrop) when it starts and asks the GitHub
+  Releases API whether a newer release exists. When there is one, a slim
+  banner above the workspace offers "Download update" or "Open release
+  page". Settings > About & privacy has "Check for updates" and shows
+  the result, plus a link to the repository. The source, release notes
+  and downloads live at https://github.com/cg409/GameDrop/releases. If
+  GitHub cannot be reached or there is no newer release, GameDrop stays
+  quiet and keeps working normally.
 
 
 Third-party components
