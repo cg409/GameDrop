@@ -6,3 +6,4 @@ artifacts/
 *.suo
 *.nupkg
 TestResults/
+web/
