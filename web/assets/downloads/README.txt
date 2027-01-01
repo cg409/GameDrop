@@ -1,4 +1,4 @@
-GameDrop 0.2.0
+GameDrop 0.2.1
 ==============
 Magnet-link game downloader for Windows. Powered by G-Kit.
 
@@ -18,7 +18,7 @@ Requirements
 
 Run GameDrop
 ------------
-Installer:  run GameDrop-Setup-0.2.0.exe. Setup creates a GameDrop
+Installer:  run GameDrop-Setup-0.2.1.exe. Setup creates a GameDrop
             desktop shortcut by default (clear the "Create a desktop
             shortcut" task if you do not want one), then start GameDrop
             from the Start menu or the desktop shortcut.
@@ -38,6 +38,42 @@ shortcut when GameDrop just created one. Finished downloads install with
 the options you pick when the download starts, and magnet links you
 click open in GameDrop for review before anything is downloaded. Both
 switches can be changed any time in Settings (Ctrl+,).
+
+
+Updating GameDrop
+-----------------
+GameDrop checks the public GitHub repository (cg409/GameDrop) for a newer
+release when it starts, and whenever you press "Check for updates" in
+Settings > About & privacy. When a newer release exists, a slim banner
+appears above the workspace and the Updates card shows "Update now".
+
+Press "Update now" and GameDrop does the rest:
+1. It downloads the release's portable ZIP straight from GitHub over
+   HTTPS and shows the progress.
+2. It checks the download against the size and SHA-256 digest GitHub
+   publishes for that file, then unpacks it into a temporary folder under
+   %LOCALAPPDATA%\GameDrop\updates.
+3. It closes itself, replaces the GameDrop program files in your GameDrop
+   folder (your own notes and other files in that folder are left alone),
+   starts the new version, and shows "GameDrop updated to version ...".
+
+If anything fails while replacing files, the previous version is restored
+and the reason is shown the next time GameDrop starts. While a game
+installation is queued or running, finish or cancel it first: GameDrop
+restarts itself to apply the update.
+
+When GameDrop cannot update itself, the button reads "Open release page"
+instead and opens the release page in your browser. That happens when the
+app folder is not writable (for example under Program Files), when the
+release has no portable ZIP with a published size and SHA-256 digest, or
+when a failed replacement leaves files in a state that needs a fresh ZIP.
+If the helper cannot be started at all, GameDrop stays open and shows an
+error so you can press "Update now" again.
+
+The built-in updater arrives in 0.2.1. Copies of 0.2.0 and older do not
+include it: 0.2.0's update button opens the GitHub release page in the
+browser once, where you can download and unzip the 0.2.1 portable ZIP.
+After you unzip 0.2.1, later releases update with one click.
 
 
 How magnet links work
@@ -240,9 +276,14 @@ Everything stays local in plain files under:
     runtime-cache\       downloaded official Microsoft runtime packages
                          (DirectX, Visual C++, .NET Framework)
     torrent-cache\       cached torrent metadata and fast-resume pieces
-    logs\                daily app logs (gamedrop-YYYYMMDD.log) and
+    updates\             temporary files for a self-update (downloaded
+                         package, unpacked files, helper copy and backup)
+                         plus last-result.txt with the outcome of the
+                         previous update; leftovers are cleaned up
+    logs\                daily app logs (gamedrop-YYYYMMDD.log),
                          install / installer logs (install-*.log,
-                         installer-*.log).
+                         installer-*.log) and update logs
+                         (update-<version>.log).
                          Settings > About & privacy can clear these.
 
 Set the environment variable GAMEDROP_DATA_DIR to use a different data
@@ -316,13 +357,17 @@ Troubleshooting
   files.
 - Updates: GameDrop checks the public GitHub repository
   (https://github.com/cg409/GameDrop) when it starts and asks the GitHub
-  Releases API whether a newer release exists. When there is one, a slim
-  banner above the workspace offers "Download update" or "Open release
-  page". Settings > About & privacy has "Check for updates" and shows
-  the result, plus a link to the repository. The source, release notes
-  and downloads live at https://github.com/cg409/GameDrop/releases. If
-  GitHub cannot be reached or there is no newer release, GameDrop stays
-  quiet and keeps working normally.
+  Releases API whether a newer release exists. When there is one, the
+  banner and Settings > About & privacy show "Update now" (or "Open
+  release page" when the app folder is not writable or the release has no
+  portable ZIP with a published size and SHA-256). Pressing "Update now"
+  downloads, verifies, installs and restarts GameDrop. If an update fails,
+  GameDrop restarts the previous version and shows the reason; the update
+  log (update-<version>.log) and the newest app log in
+  %LOCALAPPDATA%\GameDrop\logs say why. The source, release notes and
+  downloads live at https://github.com/cg409/GameDrop/releases. If GitHub
+  cannot be reached or there is no newer release, GameDrop stays quiet
+  and keeps working normally.
 
 
 Third-party components

@@ -1197,6 +1197,8 @@ kbd {
 
 /* Auto installation demo */
 .demo-auto { display: flex; flex-direction: column; gap: 12px; padding: 15px 16px; }
+.demo-update-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; }
+.demo-update-flow .auto-step + .auto-step { padding-left: 24px; border-left: 1px solid var(--line); }
 .auto-step { display: flex; align-items: flex-start; gap: 10px; }
 .auto-num { width: 23px; height: 23px; display: grid; place-items: center; flex: none; border: 1px solid rgba(237, 76, 76, 0.26); border-radius: 8px; background: rgba(237, 76, 76, 0.1); font-family: var(--mono); font-size: 9.5px; font-weight: 600; color: var(--accent-2); }
 .auto-step > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -1570,6 +1572,8 @@ kbd {
   .card h3 { font-size: 21px; }
   .card.span-4 h3 { font-size: 19px; }
   .span-4 { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .demo-update-flow { grid-template-columns: minmax(0, 1fr); }
+  .demo-update-flow .auto-step + .auto-step { padding-left: 0; border-left: 0; padding-top: 12px; border-top: 1px solid var(--line); }
 
   .gallery { grid-template-columns: minmax(0, 1fr); }
   .gallery-tabs {

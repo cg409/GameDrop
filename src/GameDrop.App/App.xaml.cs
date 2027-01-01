@@ -28,6 +28,19 @@ namespace GameDrop.App
         {
             base.OnStartup(e);
 
+            // The update helper is a short-lived copy of this same executable
+            // staged outside the install folder. It waits for the running app
+            // to exit, swaps files and relaunches GameDrop. Like the install
+            // helper it must run before logging, single-instance handling and
+            // window creation, then exit with its own code.
+            if (UpdateApplyHost.IsApplyInvocation(e.Args))
+            {
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                var planPath = UpdateApplyHost.FindPlanPath(e.Args);
+                Shutdown(UpdateApplyHost.Run(planPath));
+                return;
+            }
+
             // The elevated install helper is a short-lived second mode of this
             // same executable. It must run before single-instance handling and
             // window creation, then exit with its own code.
@@ -165,6 +178,12 @@ namespace GameDrop.App
                     _directDownloads);
                 var logMaintenance = new LogMaintenanceService(paths.LogsDirectory, _logger);
                 var updateService = new UpdateService(_logger);
+                var updateInstaller = new UpdateInstallerService(
+                    _logger,
+                    paths.UpdatesDirectory,
+                    UpdateInstallerService.ResolveInstallDirectory(),
+                    paths.LogsDirectory);
+                updateInstaller.CleanupStaleWork();
                 var settings = new SettingsViewModel(
                     preferences,
                     dialogs,
@@ -172,7 +191,10 @@ namespace GameDrop.App
                     _logger,
                     null,
                     logMaintenance,
-                    updateService);
+                    updateService,
+                    updateInstaller,
+                    () => downloadedFiles.HasActiveInstalls,
+                    CloseForUpdate);
                 settings.LogsCleared = () => downloadedFiles.RefreshLogAvailability();
 
                 _main = new MainViewModel(
@@ -290,6 +312,17 @@ namespace GameDrop.App
                 await _main.ShowMagnetAsync(magnet);
             }
 
+            // Show the outcome of an update the helper installed before this
+            // launch (for example a success toast after GameDrop restarted).
+            try
+            {
+                _main.Settings.HandlePreviousUpdateResult();
+            }
+            catch (Exception exception)
+            {
+                _logger.Warn("Updates", "The previous update result could not be shown.", exception);
+            }
+
             // Serverless update check: reads the latest GitHub release once in
             // the background and quietly shows a banner if a newer version exists.
             try
@@ -300,6 +333,23 @@ namespace GameDrop.App
             {
                 _logger.Warn("Updates", "The startup update check failed.", exception);
             }
+        }
+
+        /// <summary>
+        /// Closes the main window without the active-install prompt after the
+        /// update helper has been started. The helper waits for this process
+        /// to exit, replaces the app files and launches GameDrop again.
+        /// </summary>
+        private void CloseForUpdate()
+        {
+            var window = MainWindow as GameDrop.App.MainWindow;
+            if (window == null)
+            {
+                return;
+            }
+
+            window.AllowCloseWithoutPrompt();
+            window.Close();
         }
 
         /// <summary>

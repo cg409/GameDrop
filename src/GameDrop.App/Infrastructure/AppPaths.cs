@@ -36,6 +36,7 @@ namespace GameDrop.App.Infrastructure
             SpeedBaselinePath = Path.Combine(RootDirectory, "speed-baseline.json");
             InstallsDirectory = Path.Combine(RootDirectory, "installs");
             EngineCacheDirectory = Path.Combine(RootDirectory, "engine-cache");
+            UpdatesDirectory = Path.Combine(RootDirectory, "updates");
         }
 
         public string RootDirectory { get; private set; }
@@ -47,6 +48,7 @@ namespace GameDrop.App.Infrastructure
         public string SpeedBaselinePath { get; private set; }
         public string InstallsDirectory { get; private set; }
         public string EngineCacheDirectory { get; private set; }
+        public string UpdatesDirectory { get; private set; }
 
         public void EnsureCreated()
         {
@@ -55,6 +57,7 @@ namespace GameDrop.App.Infrastructure
             Directory.CreateDirectory(TorrentCacheDirectory);
             Directory.CreateDirectory(InstallsDirectory);
             Directory.CreateDirectory(EngineCacheDirectory);
+            Directory.CreateDirectory(UpdatesDirectory);
         }
     }
 }

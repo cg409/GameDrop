@@ -70,11 +70,11 @@
         <a href="#download" data-nav>Download</a>
         <a href="#faq" data-nav>FAQ</a>
         <a href="https://github.com/cg409/GameDrop" target="_blank" rel="noopener">GitHub</a>
-        <a class="nav-download-mobile" href="#download">Download v0.2.0</a>
+        <a class="nav-download-mobile" href="#download">Download v0.2.1</a>
       </nav>
 
       <div class="header-actions">
-        <span class="version-pill" title="Current release"><span class="dot"></span>v0.2.0</span>
+        <span class="version-pill" title="Current release"><span class="dot"></span>v0.2.1</span>
         <a class="btn btn-primary btn-sm header-cta" href="#download">
           <svg class="icon"><use href="#i-download"/></svg><span>Download</span>
         </a>
@@ -117,7 +117,7 @@
               <svg class="icon"><use href="#i-download"/></svg>
               <span class="btn-stack">
                 <span class="btn-title">Download for Windows</span>
-                <span class="btn-sub">Portable ZIP · 4.67 MiB · v0.2.0</span>
+                <span class="btn-sub">Portable ZIP · 4.69 MiB · v0.2.1</span>
               </span>
             </a>
             <a class="btn btn-ghost btn-lg" href="#inside">
@@ -139,7 +139,7 @@
               <img src="assets/img/shot-about.png" width="1600" height="1025" alt="">
             </div>
             <figure class="hv-card hv-front">
-              <div class="hv-tag"><span class="dot"></span>Actual app · v0.2.0</div>
+              <div class="hv-tag"><span class="dot"></span>Actual app · v0.2.1</div>
               <img src="assets/img/shot-transfers.png" width="1600" height="1025" alt="The GameDrop main window showing the Transfers tab with the GameDrop logo tile and the message No transfers yet.">
             </figure>
 
@@ -185,6 +185,7 @@
           <li>Runtime dependencies checked</li>
           <li>24-hour download schedule</li>
           <li>Close guard during installs</li>
+          <li>One-click in-app updates</li>
           <li>Desktop shortcut on first run</li>
           <li>Local files · No account</li>
         </ul>
@@ -370,6 +371,21 @@
         </div>
 
         <div class="bento">
+          <!-- One-click updates -->
+          <article class="card card-updater span-12 glow-card" data-reveal>
+            <div class="card-head">
+              <span class="card-icon"><svg class="icon"><use href="#i-refresh"/></svg></span>
+              <span class="card-tag">One-click updates</span>
+            </div>
+            <h3>Update now downloads, verifies and restarts — no browser detour</h3>
+            <p>GameDrop checks the public GitHub releases feed at startup. When a newer release is published, the banner and Settings → About &amp; privacy show <strong>Update now</strong>: it downloads the portable ZIP over HTTPS, checks the size and SHA-256 digest GitHub publishes for that asset, swaps the program files in place (your own files stay put) and restarts into the new version. If a game installation is queued or running, finish or cancel it first. If the app folder is not writable or the release has no portable ZIP with a published size and SHA-256 digest, the action becomes <strong>Open release page</strong> instead. The in-app updater arrives in 0.2.1.</p>
+            <div class="demo demo-auto demo-update-flow" aria-hidden="true">
+              <div class="auto-step"><span class="auto-num">1</span><span><b>Download &amp; verify</b><em>HTTPS stream hashed as it lands — size and SHA-256 must match what GitHub publishes for the asset</em></span></div>
+              <div class="auto-step"><span class="auto-num">2</span><span><b>Swap in place</b><em>Unpacked safely under %LOCALAPPDATA%\GameDrop\updates — replaced files backed up for rollback, unrelated files left alone</em></span></div>
+              <div class="auto-step"><span class="auto-num">3</span><span><b>Restart updated</b><em>New version relaunches and confirms the installed version in a toast and the Updates status line</em></span></div>
+            </div>
+          </article>
+
           <!-- Magnet switch -->
           <article class="card card-magnet span-7 glow-card" data-reveal>
             <div class="card-head">
@@ -542,7 +558,7 @@
         <div class="section-head" data-reveal>
           <p class="kicker">// Inside the app</p>
           <h2>Quiet chrome.<br>Serious tooling.</h2>
-          <p class="section-sub">Charcoal surfaces, one crimson accent and motion that explains instead of decorating. These are captures of the actual 0.2.0 build on a clean test profile.</p>
+          <p class="section-sub">Charcoal surfaces, one crimson accent and motion that explains instead of decorating. These are captures of the actual 0.2.1 build on a clean test profile.</p>
         </div>
 
         <div class="gallery" data-reveal style="--d:.08s" id="gallery">
@@ -622,14 +638,14 @@
                 </div>
               </div>
               <div class="g-shot" id="g-panel-6" role="tabpanel" aria-labelledby="g-tab-6" data-shot="6" hidden>
-                <img src="assets/img/shot-about.png" width="1600" height="1025" loading="lazy" alt="GameDrop Settings open on the About and privacy category showing the crimson G-Kit logo tile, Version 0.2.0, the GitHub link, Desktop shortcut card, Updates card, privacy summary and logs card.">
+                <img src="assets/img/shot-about.png" width="1600" height="1025" loading="lazy" alt="GameDrop Settings open on the About and privacy category showing the crimson G-Kit logo tile, Version 0.2.1, the GitHub link, Desktop shortcut card, Updates card reporting up to date on version 0.2.1, and the privacy summary.">
                 <div class="g-caption">
                   <h3>About &amp; privacy: nothing hidden</h3>
-                  <p>Version and requirements, the GitHub link, the desktop shortcut toggle, a plain summary of what stays on this PC, and the log files GameDrop and its installers wrote — with Clear all logs after an in-window confirmation. Downloads, installed games, settings and queue are left untouched.</p>
+                  <p>Version and requirements, the GitHub link, the desktop shortcut toggle, the update check (with <strong>Update now</strong> when a newer release is available), a plain summary of what stays on this PC, and the log files GameDrop and its installers wrote — with Clear all logs after an in-window confirmation. Downloads, installed games, settings and queue are left untouched.</p>
                 </div>
               </div>
             </div>
-            <p class="gallery-note"><svg class="icon"><use href="#i-info"/></svg>Captured from GameDrop 0.2.0 on a clean test profile. Settings save immediately as you change them — nothing here is a mock-up.</p>
+            <p class="gallery-note"><svg class="icon"><use href="#i-info"/></svg>Captured from GameDrop 0.2.1 on a clean test profile. Settings save immediately as you change them — nothing here is a mock-up.</p>
           </div>
         </div>
       </div>
@@ -646,14 +662,14 @@
           <div class="download-copy" data-reveal>
             <p class="kicker">// Download</p>
             <h2>Ready when<br>you are.</h2>
-            <p class="section-sub">One portable ZIP, also attached to the <a href="https://github.com/cg409/GameDrop/releases/tag/v0.2.0" target="_blank" rel="noopener">v0.2.0 release on GitHub</a>. Unzip it, run <code>GameDrop.exe</code>, and turn your next link into a finished install. No setup wizard, no account, no background service.</p>
+            <p class="section-sub">One portable ZIP, also attached to the <a href="https://github.com/cg409/GameDrop/releases/tag/v0.2.1" target="_blank" rel="noopener">v0.2.1 release on GitHub</a>. Unzip it, run <code>GameDrop.exe</code>, and turn your next link into a finished install — later releases update from inside the app with one click. No setup wizard, no account, no background service.</p>
 
             <div class="download-actions">
-              <a class="btn btn-primary btn-xl" href="assets/downloads/GameDrop-0.2.0-portable.zip" download>
+              <a class="btn btn-primary btn-xl" href="assets/downloads/GameDrop-0.2.1-portable.zip" download>
                 <svg class="icon"><use href="#i-download"/></svg>
                 <span class="btn-stack">
-                  <span class="btn-title">Download GameDrop 0.2.0</span>
-                  <span class="btn-sub">Portable ZIP · 4.67 MiB · 27 files</span>
+                  <span class="btn-title">Download GameDrop 0.2.1</span>
+                  <span class="btn-sub">Portable ZIP · 4.69 MiB · 27 files</span>
                 </span>
               </a>
               <a class="btn btn-ghost btn-lg" href="assets/downloads/README.txt" target="_blank" rel="noopener">
@@ -664,7 +680,7 @@
             <div class="quickstart" data-reveal style="--d:.1s">
               <div class="qs-step">
                 <span class="qs-num">01</span>
-                <div><b>Unzip</b><span>Extract <code>GameDrop-0.2.0-portable.zip</code> anywhere you like.</span></div>
+                <div><b>Unzip</b><span>Extract <code>GameDrop-0.2.1-portable.zip</code> anywhere you like.</span></div>
               </div>
               <div class="qs-step">
                 <span class="qs-num">02</span>
@@ -674,6 +690,10 @@
                 <span class="qs-num">03</span>
                 <div><b>Drop a link</b><span>Click a magnet link or paste a direct link, review, then start.</span></div>
               </div>
+              <div class="qs-step">
+                <span class="qs-num">04</span>
+                <div><b>Update in one click</b><span>When a newer release is out, press <strong>Update now</strong> in the banner or Settings — GameDrop downloads, verifies and restarts itself.</span></div>
+              </div>
             </div>
           </div>
 
@@ -682,7 +702,7 @@
               <div class="rc-brand">
                 <img src="assets/img/gamedrop-tile.png" width="44" height="44" alt="">
                 <div>
-                  <span class="rc-title">GameDrop 0.2.0</span>
+                  <span class="rc-title">GameDrop 0.2.1</span>
                   <span class="rc-sub">Portable release · Windows</span>
                 </div>
               </div>
@@ -690,22 +710,23 @@
             </div>
 
             <dl class="rc-rows">
-              <div><dt>File</dt><dd>GameDrop-0.2.0-portable.zip</dd></div>
-              <div><dt>Size</dt><dd>4,901,031 bytes <span class="muted">(4.67 MiB)</span></dd></div>
-              <div><dt>Unpacked</dt><dd>27 files · 10.69 MiB</dd></div>
+              <div><dt>File</dt><dd>GameDrop-0.2.1-portable.zip</dd></div>
+              <div><dt>Size</dt><dd>4,916,479 bytes <span class="muted">(4.69 MiB)</span></dd></div>
+              <div><dt>Unpacked</dt><dd>27 files · 10.73 MiB</dd></div>
               <div><dt>Requirements</dt><dd>Windows 7 SP1 – 11 · .NET Framework 4.8</dd></div>
               <div><dt>Install</dt><dd>Portable ZIP — unzip and run</dd></div>
+              <div><dt>Updates</dt><dd>One-click in-app updater (from 0.2.1)</dd></div>
               <div><dt>Signing</dt><dd><span class="tag-warn">Unsigned build</span></dd></div>
             </dl>
 
             <div class="rc-hash">
               <div class="rc-hash-head">
                 <span>SHA-256</span>
-                <button class="copy-btn" id="copyHash" type="button" data-hash="43f1773f3275c9651a5586d5b89f6c56706cc72e2b7c406036e23d4365650a68">
+                <button class="copy-btn" id="copyHash" type="button" data-hash="a510b20fac409d5ca41cb45e031126f9c5146e1952b700a52aca9f29054cb135">
                   <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
                 </button>
               </div>
-              <code class="hash-value" id="hashValue">43f1773f3275c9651a5586d5b89f6c56706cc72e2b7c406036e23d4365650a68</code>
+              <code class="hash-value" id="hashValue">a510b20fac409d5ca41cb45e031126f9c5146e1952b700a52aca9f29054cb135</code>
               <p class="hash-note"><svg class="icon"><use href="#i-check"/></svg>Matches <code>SHA256SUMS.txt</code> in <code>artifacts\</code> of the build.</p>
             </div>
 
@@ -713,7 +734,7 @@
               <a href="assets/downloads/SHA256SUMS.txt" target="_blank" rel="noopener"><svg class="icon"><use href="#i-terminal"/></svg>SHA256SUMS.txt</a>
               <a href="assets/downloads/README.txt" target="_blank" rel="noopener"><svg class="icon"><use href="#i-window"/></svg>README.txt</a>
               <a href="assets/downloads/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener"><svg class="icon"><use href="#i-package"/></svg>Third-party notices</a>
-              <a href="https://github.com/cg409/GameDrop/releases/tag/v0.2.0" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>GitHub release · v0.2.0</a>
+              <a href="https://github.com/cg409/GameDrop/releases/tag/v0.2.1" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>GitHub release · v0.2.1</a>
               <a href="https://github.com/cg409/GameDrop" target="_blank" rel="noopener"><svg class="icon"><use href="#i-external"/></svg>Source on GitHub</a>
             </div>
           </aside>
@@ -726,12 +747,12 @@
           </div>
           <div class="gtn-grid">
             <div class="gtn-item">
-              <b>Portable only in 0.2.0</b>
-              <p>This drop ships as a portable ZIP only — the same file attached to the GitHub v0.2.0 release. There is no setup EXE, no background service and no Run key: unzip it and run it. On first launch GameDrop adds a desktop shortcut, which Settings → About &amp; privacy can add or remove later.</p>
+              <b>Portable only · in-app updates from 0.2.1</b>
+              <p>This drop ships as a portable ZIP only — the same file attached to the GitHub v0.2.1 release. There is no setup EXE, no background service and no Run key: unzip it and run it. On first launch GameDrop adds a desktop shortcut, which Settings → About &amp; privacy can add or remove later. From 0.2.1 on, newer releases install from inside the app with <strong>Update now</strong> — download, SHA-256 check, swap in place and restart. Copies of 0.2.0 have to be replaced with this ZIP once.</p>
             </div>
             <div class="gtn-item">
               <b>Unsigned, so verify the hash</b>
-              <p>The 0.2.0 binaries are not code-signed yet. Windows SmartScreen may ask you to confirm before running; compare the SHA-256 above with the file you downloaded.</p>
+              <p>The 0.2.1 binaries are not code-signed yet. Windows SmartScreen may ask you to confirm before running; compare the SHA-256 above with the file you downloaded.</p>
             </div>
             <div class="gtn-item">
               <b>One UAC prompt per installation</b>
@@ -739,7 +760,7 @@
             </div>
             <div class="gtn-item">
               <b>Open source on GitHub</b>
-              <p>Source, issues and release notes live at <a href="https://github.com/cg409/GameDrop" target="_blank" rel="noopener">github.com/cg409/GameDrop</a>. The v0.2.0 release carries the same portable ZIP as this page — compare the SHA-256 with the note on the release if you download it from GitHub.</p>
+              <p>Source, issues and release notes live at <a href="https://github.com/cg409/GameDrop" target="_blank" rel="noopener">github.com/cg409/GameDrop</a>. The v0.2.1 release carries the same portable ZIP as this page — compare the SHA-256 with the note on the release if you download it from GitHub.</p>
             </div>
           </div>
         </div>
@@ -820,7 +841,7 @@
               <span>Where does GameDrop keep my data and logs?</span><i class="faq-plus" aria-hidden="true"></i>
             </button>
             <div class="faq-a" id="faq-a8" role="region" aria-labelledby="faq-q8">
-              <div class="faq-a-inner"><p>Everything is plain local files under <code>%LOCALAPPDATA%\GameDrop</code> — settings, transfer queue, downloaded library, logs and caches. Set <code>GAMEDROP_DATA_DIR</code> before launch to use another folder. Settings → About &amp; privacy shows the log count and size and can clear app and installer logs after a confirmation, leaving downloads, installed games, settings and queue untouched.</p></div>
+              <div class="faq-a-inner"><p>Everything is plain local files under <code>%LOCALAPPDATA%\GameDrop</code> — settings, transfer queue, downloaded library, logs, caches and temporary self-update files. Set <code>GAMEDROP_DATA_DIR</code> before launch to use another folder. Settings → About &amp; privacy shows the log count and size and can clear app and installer logs after a confirmation, leaving downloads, installed games, settings and queue untouched.</p></div>
             </div>
           </div>
           <div class="faq-item">
@@ -828,7 +849,7 @@
               <span>Why might Windows warn me when I run it?</span><i class="faq-plus" aria-hidden="true"></i>
             </button>
             <div class="faq-a" id="faq-a9" role="region" aria-labelledby="faq-q9">
-              <div class="faq-a-inner"><p>The 0.2.0 binaries are not code-signed, so Windows SmartScreen may ask you to confirm before running <code>GameDrop.exe</code>. That&rsquo;s expected for an unsigned build: compare the SHA-256 shown on this page with the downloaded ZIP to make sure you have the exact file from this release.</p></div>
+              <div class="faq-a-inner"><p>The 0.2.1 binaries are not code-signed, so Windows SmartScreen may ask you to confirm before running <code>GameDrop.exe</code>. That&rsquo;s expected for an unsigned build: compare the SHA-256 shown on this page with the downloaded ZIP to make sure you have the exact file from this release.</p></div>
             </div>
           </div>
           <div class="faq-item">
@@ -836,7 +857,15 @@
               <span>Where can I find the source and releases?</span><i class="faq-plus" aria-hidden="true"></i>
             </button>
             <div class="faq-a" id="faq-a10" role="region" aria-labelledby="faq-q10">
-              <div class="faq-a-inner"><p>GameDrop is public on GitHub at <a href="https://github.com/cg409/GameDrop" target="_blank" rel="noopener">github.com/cg409/GameDrop</a>, with releases at <a href="https://github.com/cg409/GameDrop/releases" target="_blank" rel="noopener">github.com/cg409/GameDrop/releases</a>. The current release is <a href="https://github.com/cg409/GameDrop/releases/tag/v0.2.0" target="_blank" rel="noopener">v0.2.0</a>.</p></div>
+              <div class="faq-a-inner"><p>GameDrop is public on GitHub at <a href="https://github.com/cg409/GameDrop" target="_blank" rel="noopener">github.com/cg409/GameDrop</a>, with releases at <a href="https://github.com/cg409/GameDrop/releases" target="_blank" rel="noopener">github.com/cg409/GameDrop/releases</a>. The current release is <a href="https://github.com/cg409/GameDrop/releases/tag/v0.2.1" target="_blank" rel="noopener">v0.2.1</a>.</p></div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a11" id="faq-q11">
+              <span>How do updates work?</span><i class="faq-plus" aria-hidden="true"></i>
+            </button>
+            <div class="faq-a" id="faq-a11" role="region" aria-labelledby="faq-q11">
+              <div class="faq-a-inner"><p>GameDrop checks the public GitHub releases feed when it starts. When a newer release exists, the banner and Settings → About &amp; privacy show <strong>Update now</strong>: GameDrop downloads the release&rsquo;s portable ZIP over HTTPS, verifies its size and the SHA-256 digest GitHub publishes for that asset, swaps only its own program files in place (your own files in that folder stay put), restarts itself and confirms the new version. While a game installation is queued or running, finish or cancel it first. If GameDrop&rsquo;s folder is not writable or the release has no portable ZIP with a published size and SHA-256 digest, the action becomes <strong>Open release page</strong> instead. The in-app updater arrives in 0.2.1; copies of 0.2.0 need this ZIP once.</p></div>
             </div>
           </div>
         </div>
@@ -850,11 +879,11 @@
           <img src="assets/img/gamedrop-tile.png" width="64" height="64" alt="">
           <div>
             <h2>Your next install is one link away.</h2>
-            <p>GameDrop by G-Kit · Portable ZIP for Windows · 4.67 MiB · v0.2.0</p>
+            <p>GameDrop by G-Kit · Portable ZIP for Windows · 4.69 MiB · v0.2.1</p>
           </div>
         </div>
         <div class="closing-actions">
-          <a class="btn btn-primary btn-lg" href="assets/downloads/GameDrop-0.2.0-portable.zip" download>
+          <a class="btn btn-primary btn-lg" href="assets/downloads/GameDrop-0.2.1-portable.zip" download>
             <svg class="icon"><use href="#i-download"/></svg><span>Download GameDrop</span>
           </a>
           <a class="btn btn-ghost btn-lg" href="#top"><svg class="icon"><use href="#i-arrow-up"/></svg><span>Back to top</span></a>
@@ -888,18 +917,18 @@
 
       <nav class="footer-col" aria-label="Release files and source">
         <h3>Release &amp; source</h3>
-        <a href="assets/downloads/GameDrop-0.2.0-portable.zip" download>Portable ZIP · v0.2.0</a>
+        <a href="assets/downloads/GameDrop-0.2.1-portable.zip" download>Portable ZIP · v0.2.1</a>
         <a href="assets/downloads/SHA256SUMS.txt" target="_blank" rel="noopener">SHA-256 checksum</a>
         <a href="assets/downloads/README.txt" target="_blank" rel="noopener">User guide (README)</a>
         <a href="assets/downloads/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Third-party notices</a>
-        <a href="https://github.com/cg409/GameDrop/releases/tag/v0.2.0" target="_blank" rel="noopener">GitHub release · v0.2.0</a>
+        <a href="https://github.com/cg409/GameDrop/releases/tag/v0.2.1" target="_blank" rel="noopener">GitHub release · v0.2.1</a>
         <a href="https://github.com/cg409/GameDrop" target="_blank" rel="noopener">Source on GitHub</a>
       </nav>
 
       <div class="footer-col footer-meta">
         <h3>One tool: GameDrop</h3>
         <p>One tool, one accent: GameDrop, built on G-Kit&rsquo;s design system, motion language and crimson brand tile. Quiet surfaces, motion that explains, nothing invented ahead of time.</p>
-        <span class="footer-ver"><span class="dot"></span>Version 0.2.0 · Windows 7 SP1 – 11</span>
+        <span class="footer-ver"><span class="dot"></span>Version 0.2.1 · Windows 7 SP1 – 11</span>
       </div>
     </div>
 

@@ -1,5 +1,7 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
+using System.Threading;
 using System.Threading.Tasks;
 using GameDrop.App.Infrastructure;
 using GameDrop.App.Services;
@@ -27,10 +29,18 @@ namespace GameDrop.App.ViewModels
         private readonly Func<DateTimeOffset> _clock;
         private readonly LogMaintenanceService _logMaintenance;
         private readonly UpdateService _updateService;
+        private readonly IUpdateInstaller _updateInstaller;
+        private readonly Func<bool> _hasActiveInstalls;
+        private readonly Action _restartRequested;
         private bool _updateChecking;
         private UpdateCheckResult _latestUpdate;
         private string _updateStatusText = "GameDrop checks GitHub for a newer release when it starts.";
         private bool _updateBannerDismissed;
+        private bool _updateInProgress;
+        private bool _updateFailed;
+        private bool _updateMustUseReleasePage;
+        private double _updateProgress;
+        private bool _updateProgressIndeterminate;
         private int _logFileCount;
         private long _logTotalBytes;
         private string _logClearFeedback;
@@ -48,7 +58,10 @@ namespace GameDrop.App.ViewModels
             IAppLogger logger,
             Func<DateTimeOffset> clock = null,
             LogMaintenanceService logMaintenance = null,
-            UpdateService updateService = null)
+            UpdateService updateService = null,
+            IUpdateInstaller updateInstaller = null,
+            Func<bool> hasActiveInstalls = null,
+            Action restartRequested = null)
         {
             _preferences = preferences ?? throw new ArgumentNullException(nameof(preferences));
             _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
@@ -57,6 +70,9 @@ namespace GameDrop.App.ViewModels
             _clock = clock ?? (() => DateTimeOffset.Now);
             _logMaintenance = logMaintenance;
             _updateService = updateService ?? new UpdateService(_logger);
+            _updateInstaller = updateInstaller;
+            _hasActiveInstalls = hasActiveInstalls;
+            _restartRequested = restartRequested;
             _startTimeText = FormatOptionalTime(_preferences.DownloadStartMinutes);
             _stopTimeText = FormatOptionalTime(_preferences.DownloadStopMinutes);
 
@@ -83,19 +99,24 @@ namespace GameDrop.App.ViewModels
                 });
             CheckForUpdatesCommand = new AsyncRelayCommand(
                 () => CheckForUpdatesAsync(false),
-                () => !_updateChecking,
+                () => !_updateChecking && !_updateInProgress,
                 exception =>
                 {
                     _logger.Warn("Settings", "The update check failed.", exception);
                     _updateStatusText = "Couldn't check for updates right now. Try again later.";
                     RaiseUpdateState();
                 });
-            GetUpdateCommand = new RelayCommand(
-                _ => OpenUpdateUrl(),
-                _ => HasUpdateAvailable);
+            GetUpdateCommand = new AsyncRelayCommand(
+                UpdateNowAsync,
+                () => HasUpdateAvailable && !_updateChecking && !_updateInProgress,
+                exception =>
+                {
+                    _logger.Warn("Updates", "The update could not be started.", exception);
+                    FailUpdate("The update could not be started: " + exception.Message, true);
+                });
             DismissUpdateCommand = new RelayCommand(
                 _ => DismissUpdateBanner(),
-                _ => ShowUpdateBanner);
+                _ => ShowUpdateBanner && !_updateInProgress);
             ToggleDesktopShortcutCommand = new RelayCommand(_ => ToggleDesktopShortcut());
             OpenRepositoryCommand = new RelayCommand(_ => OpenRepository());
 
@@ -489,6 +510,48 @@ namespace GameDrop.App.ViewModels
         }
 
         /// <summary>
+        /// True while the in-app updater is downloading, verifying, unpacking
+        /// or handing off to its apply helper.
+        /// </summary>
+        public bool IsUpdating
+        {
+            get { return _updateInProgress; }
+        }
+
+        /// <summary>Download/apply progress from 0 to 100 while updating.</summary>
+        public double UpdateProgress
+        {
+            get { return _updateProgress; }
+        }
+
+        public bool UpdateProgressIndeterminate
+        {
+            get { return _updateProgressIndeterminate; }
+        }
+
+        /// <summary>
+        /// True when pressing the update action downloads and installs the
+        /// next version in place. False when the release has no portable ZIP
+        /// asset or the app folder cannot be updated, in which case the action
+        /// opens the release page instead.
+        /// </summary>
+        public bool CanInstallUpdate
+        {
+            get
+            {
+                return _latestUpdate != null
+                    && _latestUpdate.CanInstallUpdate
+                    && _updateInstaller != null
+                    && !_updateMustUseReleasePage;
+            }
+        }
+
+        public bool HasUpdateError
+        {
+            get { return _updateFailed; }
+        }
+
+        /// <summary>
         /// True while an update is available and the user has not dismissed
         /// the top-of-window banner for this session.
         /// </summary>
@@ -506,6 +569,11 @@ namespace GameDrop.App.ViewModels
         {
             get
             {
+                if (_updateInProgress)
+                {
+                    return _updateStatusText;
+                }
+
                 var update = _latestUpdate;
                 return update == null
                     ? string.Empty
@@ -523,9 +591,12 @@ namespace GameDrop.App.ViewModels
                     return "Open release page";
                 }
 
-                return !string.IsNullOrWhiteSpace(update.DownloadName)
-                    ? "Download update"
-                    : "Open release page";
+                if (_updateInProgress)
+                {
+                    return "Updating…";
+                }
+
+                return CanInstallUpdate ? "Update now" : "Open release page";
             }
         }
 
@@ -633,7 +704,7 @@ namespace GameDrop.App.ViewModels
         /// </summary>
         public async Task CheckForUpdatesAsync(bool silent)
         {
-            if (_updateChecking)
+            if (_updateChecking || _updateInProgress)
             {
                 return;
             }
@@ -648,12 +719,20 @@ namespace GameDrop.App.ViewModels
             try
             {
                 var result = await _updateService.CheckAsync().ConfigureAwait(true);
+                var keepReleaseFallback = _updateFailed && _updateMustUseReleasePage;
                 if (result.IsUpdateAvailable)
                 {
                     _latestUpdate = result;
                     _updateBannerDismissed = false;
-                    _updateStatusText = "Version " + result.LatestVersion
-                        + " is available on GitHub. You are on version " + AppVersion + ".";
+                    _updateFailed = false;
+                    _updateMustUseReleasePage = keepReleaseFallback;
+                    _updateProgress = 0;
+                    _updateProgressIndeterminate = false;
+                    _updateStatusText = CanInstallUpdate
+                        ? "Version " + result.LatestVersion
+                            + " is available. Press Update now to download and install it — GameDrop will restart itself."
+                        : "Version " + result.LatestVersion
+                            + " is available on GitHub. You are on version " + AppVersion + ".";
                     _logger.Info(
                         "Updates",
                         "Update available: " + result.LatestVersion + " (current " + AppVersion + ").");
@@ -661,6 +740,10 @@ namespace GameDrop.App.ViewModels
                 else
                 {
                     _latestUpdate = null;
+                    _updateFailed = false;
+                    _updateMustUseReleasePage = false;
+                    _updateProgress = 0;
+                    _updateProgressIndeterminate = false;
                     if (result.Succeeded)
                     {
                         _updateStatusText = "You are up to date on version " + AppVersion + ".";
@@ -715,16 +798,266 @@ namespace GameDrop.App.ViewModels
             }
         }
 
+        /// <summary>
+        /// Shows the note the update helper left for this launch, for example
+        /// a success toast after GameDrop restarted or the reason the last
+        /// update could not be installed. Call once after the window is shown.
+        /// </summary>
+        public void HandlePreviousUpdateResult()
+        {
+            if (_updateInstaller == null)
+            {
+                return;
+            }
+
+            UpdateApplyResult result;
+            try
+            {
+                result = _updateInstaller.ConsumeLastResult();
+            }
+            catch (Exception exception)
+            {
+                _logger.Warn("Updates", "The previous update result could not be read.", exception);
+                return;
+            }
+
+            if (result == null)
+            {
+                return;
+            }
+
+            if (result.Succeeded)
+            {
+                _updateFailed = false;
+                _updateMustUseReleasePage = false;
+                var versionText = string.IsNullOrWhiteSpace(result.Version)
+                    ? "the latest version"
+                    : result.Version;
+                _updateStatusText = "GameDrop was updated to version " + versionText + ".";
+                _logger.Info("Updates", "GameDrop was updated to version " + versionText + ".");
+                _notifications.Show(
+                    "GameDrop updated to version " + versionText + ".",
+                    NotificationKind.Success);
+                RaiseUpdateState();
+                return;
+            }
+
+            _updateFailed = true;
+            _updateMustUseReleasePage = result.UseReleasePage;
+            _updateProgress = 0;
+            _updateProgressIndeterminate = false;
+            _updateStatusText = string.IsNullOrWhiteSpace(result.Message)
+                ? "The last update could not be installed. Press Open release page to download it manually."
+                : result.Message;
+            _logger.Warn("Updates", "The last update failed: " + _updateStatusText);
+            _notifications.Show(_updateStatusText, NotificationKind.Warning);
+            RaiseUpdateState();
+        }
+
+        private async Task UpdateNowAsync()
+        {
+            var update = _latestUpdate;
+            if (update == null || _updateChecking || _updateInProgress)
+            {
+                return;
+            }
+
+            if (!CanInstallUpdate)
+            {
+                OpenUpdateUrl();
+                return;
+            }
+
+            if (_hasActiveInstalls != null && _hasActiveInstalls())
+            {
+                FailUpdate(
+                    "Finish or cancel the running game installation before updating GameDrop, then press Update now again.",
+                    false);
+                return;
+            }
+
+            var blocker = _updateInstaller.ValidateInstallLocation();
+            if (!string.IsNullOrWhiteSpace(blocker))
+            {
+                FailUpdate(blocker, true);
+                return;
+            }
+
+            _updateInProgress = true;
+            _updateFailed = false;
+            _updateProgress = 0;
+            _updateProgressIndeterminate = true;
+            _updateStatusText = "Downloading GameDrop " + update.LatestVersion + "…";
+            RaiseUpdateState();
+
+            // Progress callbacks arrive on a worker thread while downloading.
+            // Post them back to the UI context captured here when there is one.
+            var syncContext = SynchronizationContext.Current;
+            Action<UpdateDownloadProgress> progress = value =>
+            {
+                if (value == null)
+                {
+                    return;
+                }
+
+                if (syncContext != null)
+                {
+                    syncContext.Post(_ => ApplyUpdateProgress(value), null);
+                }
+                else
+                {
+                    ApplyUpdateProgress(value);
+                }
+            };
+
+            UpdateStagedPackage stage = null;
+            try
+            {
+                var result = await _updateInstaller
+                    .DownloadAndStageAsync(update, progress, CancellationToken.None)
+                    .ConfigureAwait(true);
+                if (!result.Succeeded || result.Stage == null)
+                {
+                    FailUpdate(
+                        string.IsNullOrWhiteSpace(result.ErrorMessage)
+                            ? "The update could not be downloaded. Try again."
+                            : result.ErrorMessage,
+                        false);
+                    return;
+                }
+
+                stage = result.Stage;
+                _updateProgress = 100;
+                _updateProgressIndeterminate = false;
+                _updateStatusText = "Installing GameDrop " + update.LatestVersion + " and restarting…";
+                RaiseUpdateState();
+
+                if (_hasActiveInstalls != null && _hasActiveInstalls())
+                {
+                    _updateInstaller.DiscardStage(stage);
+                    stage = null;
+                    FailUpdate(
+                        "Finish or cancel the running game installation before updating GameDrop, then press Update now again.",
+                        false);
+                    return;
+                }
+
+                if (_restartRequested == null)
+                {
+                    _updateInstaller.DiscardStage(stage);
+                    stage = null;
+                    FailUpdate(
+                        "GameDrop can't restart itself from here. Open the release page to download the update manually.",
+                        true);
+                    return;
+                }
+
+                var launch = _updateInstaller.LaunchApplyHelper(stage, Process.GetCurrentProcess().Id);
+                if (!launch.Succeeded)
+                {
+                    _updateInstaller.DiscardStage(stage);
+                    stage = null;
+                    FailUpdate(
+                        string.IsNullOrWhiteSpace(launch.ErrorMessage)
+                            ? "The update helper could not be started. Try again."
+                            : launch.ErrorMessage,
+                        false);
+                    return;
+                }
+
+                // The helper waits for this process to exit, then swaps the
+                // files and starts GameDrop again. Leave the staging folder in
+                // place; it is cleaned up after the next launch.
+                stage = null;
+                _updateStatusText = "GameDrop is closing to install version " + update.LatestVersion + "…";
+                RaiseUpdateState();
+                _logger.Info("Updates", "Update " + update.LatestVersion + " handed off to the update helper.");
+                _restartRequested();
+            }
+            catch (Exception exception)
+            {
+                _logger.Warn("Updates", "The update could not be installed.", exception);
+                if (stage != null)
+                {
+                    _updateInstaller.DiscardStage(stage);
+                }
+
+                FailUpdate("The update could not be installed: " + exception.Message, false);
+            }
+        }
+
+        private void ApplyUpdateProgress(UpdateDownloadProgress progress)
+        {
+            if (!_updateInProgress || progress == null)
+            {
+                return;
+            }
+
+            var version = _latestUpdate != null ? _latestUpdate.LatestVersion : string.Empty;
+            if (progress.Phase == UpdateDownloadPhase.Downloading)
+            {
+                if (progress.TotalBytes > 0)
+                {
+                    var percent = (int)Math.Max(0, Math.Min(94, progress.BytesReceived * 94L / progress.TotalBytes));
+                    _updateProgress = percent;
+                    _updateProgressIndeterminate = false;
+                    _updateStatusText = "Downloading GameDrop " + version + "… " + percent + "%";
+                }
+                else
+                {
+                    _updateProgress = 0;
+                    _updateProgressIndeterminate = true;
+                    _updateStatusText = "Downloading GameDrop " + version + "…";
+                }
+            }
+            else if (progress.Phase == UpdateDownloadPhase.Verifying)
+            {
+                _updateProgress = 95;
+                _updateProgressIndeterminate = false;
+                _updateStatusText = "Verifying GameDrop " + version + "…";
+            }
+            else
+            {
+                _updateProgress = 98;
+                _updateProgressIndeterminate = false;
+                _updateStatusText = "Unpacking GameDrop " + version + "…";
+            }
+
+            RaiseProperties(
+                "UpdateProgress",
+                "UpdateProgressIndeterminate",
+                "UpdateStatusText",
+                "UpdateBannerText");
+        }
+
+        private void FailUpdate(string message, bool useReleasePage)
+        {
+            _updateInProgress = false;
+            _updateFailed = true;
+            _updateMustUseReleasePage = useReleasePage;
+            _updateProgress = 0;
+            _updateProgressIndeterminate = false;
+            _updateStatusText = message;
+            _logger.Warn("Updates", message);
+            RaiseUpdateState();
+            _notifications.Show(message, NotificationKind.Warning);
+        }
+
         private void RaiseUpdateState()
         {
             RaiseProperties(
                 "IsCheckingForUpdates",
+                "IsUpdating",
                 "HasUpdateAvailable",
                 "ShowUpdateBanner",
                 "UpdateBannerText",
                 "UpdateStatusText",
                 "UpdateActionText",
-                "UpdateReleaseUrl");
+                "UpdateReleaseUrl",
+                "UpdateProgress",
+                "UpdateProgressIndeterminate",
+                "CanInstallUpdate",
+                "HasUpdateError");
             if (CheckForUpdatesCommand != null)
             {
                 CheckForUpdatesCommand.RaiseCanExecuteChanged();
@@ -749,8 +1082,8 @@ namespace GameDrop.App.ViewModels
                 return;
             }
 
-            var url = !string.IsNullOrWhiteSpace(update.DownloadUrl)
-                ? update.DownloadUrl
+            var url = string.IsNullOrWhiteSpace(update.ReleaseUrl)
+                ? _updateService.ReleasesPageUrl
                 : update.ReleaseUrl;
             try
             {
@@ -760,7 +1093,7 @@ namespace GameDrop.App.ViewModels
             {
                 _logger.Warn("Updates", "The update link could not be opened.", exception);
                 _notifications.Show(
-                    "GameDrop could not open the update link. Visit " + update.ReleaseUrl,
+                    "GameDrop could not open the update link. Visit " + url,
                     NotificationKind.Warning);
             }
         }
@@ -802,7 +1135,7 @@ namespace GameDrop.App.ViewModels
         public RelayCommand SelectCategoryCommand { get; private set; }
         public AsyncRelayCommand ClearLogsCommand { get; private set; }
         public AsyncRelayCommand CheckForUpdatesCommand { get; private set; }
-        public RelayCommand GetUpdateCommand { get; private set; }
+        public AsyncRelayCommand GetUpdateCommand { get; private set; }
         public RelayCommand DismissUpdateCommand { get; private set; }
         public RelayCommand ToggleDesktopShortcutCommand { get; private set; }
         public RelayCommand OpenRepositoryCommand { get; private set; }

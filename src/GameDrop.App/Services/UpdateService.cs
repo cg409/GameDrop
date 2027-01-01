@@ -27,6 +27,22 @@ namespace GameDrop.App.Services
         public string ReleaseUrl { get; set; }
         public string DownloadUrl { get; set; }
         public string DownloadName { get; set; }
+
+        /// <summary>Asset size reported by GitHub, or 0 when unknown.</summary>
+        public long DownloadSize { get; set; }
+
+        /// <summary>
+        /// Lowercase hex SHA-256 from the asset's GitHub digest field, or null
+        /// when the release asset has no digest.
+        /// </summary>
+        public string DownloadSha256 { get; set; }
+
+        /// <summary>
+        /// True when the chosen asset is a portable ZIP served over HTTPS that
+        /// GameDrop can download, verify and apply itself.
+        /// </summary>
+        public bool CanInstallUpdate { get; set; }
+
         public string ErrorMessage { get; set; }
         public DateTimeOffset CheckedAt { get; set; }
     }
@@ -59,6 +75,12 @@ namespace GameDrop.App.Services
     {
         [JsonProperty("name")]
         public string Name { get; set; }
+
+        [JsonProperty("size")]
+        public long Size { get; set; }
+
+        [JsonProperty("digest")]
+        public string Digest { get; set; }
 
         [JsonProperty("browser_download_url")]
         public string BrowserDownloadUrl { get; set; }
@@ -203,8 +225,10 @@ namespace GameDrop.App.Services
                             var asset = PickDownloadAsset(release.Assets);
                             if (asset != null)
                             {
-                                result.DownloadUrl = asset.BrowserDownloadUrl;
-                                result.DownloadName = asset.Name;
+                                result.DownloadUrl = asset.BrowserDownloadUrl.Trim();
+                                result.DownloadName = asset.Name.Trim();
+                                result.DownloadSize = asset.Size > 0 ? asset.Size : 0;
+                                result.DownloadSha256 = ParseSha256Digest(asset.Digest);
                             }
                             else
                             {
@@ -215,6 +239,8 @@ namespace GameDrop.App.Services
                                 && !release.Prerelease
                                 && parsed != null
                                 && IsNewerVersion(parsed, current);
+                            result.CanInstallUpdate = result.IsUpdateAvailable
+                                && CanInstallAsset(asset);
                             return result;
                         }
                     }
@@ -326,6 +352,68 @@ namespace GameDrop.App.Services
                 Math.Max(0, version.Minor),
                 Math.Max(0, version.Build),
                 Math.Max(0, version.Revision));
+        }
+
+        /// <summary>
+        /// Reads GitHub's asset digest (for example "sha256:abc...") and
+        /// returns the lowercase hex digest, or null when it is absent or not
+        /// a SHA-256 value.
+        /// </summary>
+        public static string ParseSha256Digest(string digest)
+        {
+            if (string.IsNullOrWhiteSpace(digest))
+            {
+                return null;
+            }
+
+            var text = digest.Trim();
+            const string prefix = "sha256:";
+            if (!text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            var hex = text.Substring(prefix.Length).Trim();
+            if (hex.Length != 64)
+            {
+                return null;
+            }
+
+            for (var index = 0; index < hex.Length; index++)
+            {
+                var character = hex[index];
+                var isHex = (character >= '0' && character <= '9')
+                    || (character >= 'a' && character <= 'f')
+                    || (character >= 'A' && character <= 'F');
+                if (!isHex)
+                {
+                    return null;
+                }
+            }
+
+            return hex.ToLowerInvariant();
+        }
+
+        private static bool CanInstallAsset(GitHubReleaseAsset asset)
+        {
+            return asset != null
+                && !string.IsNullOrWhiteSpace(asset.Name)
+                && asset.Name.Trim().EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
+                && asset.Size > 0
+                && ParseSha256Digest(asset.Digest) != null
+                && IsHttpsUrl(asset.BrowserDownloadUrl);
+        }
+
+        private static bool IsHttpsUrl(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+
+            Uri uri;
+            return Uri.TryCreate(value.Trim(), UriKind.Absolute, out uri)
+                && uri.Scheme == Uri.UriSchemeHttps;
         }
 
         private static GitHubReleaseAsset PickDownloadAsset(IList<GitHubReleaseAsset> assets)
