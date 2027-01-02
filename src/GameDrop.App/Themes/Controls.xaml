@@ -149,10 +149,12 @@
     <!-- ===================== Buttons ===================== -->
 
     <!-- Shared button motion language: every action button is pill-curved,
-         lifts and scales slightly through HoverMotion, cross-fades its
-         hover/pressed fill, and blooms a soft glow. Primary actions add a
-         single sheen sweep. All animated parts are gated by the Windows
-         "Animation effects" setting via MotionSettings. -->
+         cross-fades its hover/pressed fill, presses in briefly through
+         HoverMotion, and blooms a soft glow. Primary actions add a single
+         sheen sweep. Hover never shifts or scales the button itself, so the
+         pointer cannot oscillate on the edge and make the control flicker.
+         All animated parts are gated by the Windows "Animation effects"
+         setting via MotionSettings. -->
     <Style x:Key="PrimaryButton" TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource AccentForegroundBrush}" />
         <Setter Property="Background" Value="{StaticResource AccentFillBrush}" />
@@ -165,8 +167,8 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="infra:HoverMotion.Enabled" Value="True" />
-        <Setter Property="infra:HoverMotion.Scale" Value="1.035" />
-        <Setter Property="infra:HoverMotion.Lift" Value="-1.5" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1" />
+        <Setter Property="infra:HoverMotion.Lift" Value="0" />
         <Setter Property="infra:HoverMotion.PressScale" Value="0.955" />
         <Setter Property="infra:HoverMotion.Duration" Value="170" />
         <Setter Property="infra:HoverMotion.EasePower" Value="4" />
@@ -301,8 +303,8 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="infra:HoverMotion.Enabled" Value="True" />
-        <Setter Property="infra:HoverMotion.Scale" Value="1.025" />
-        <Setter Property="infra:HoverMotion.Lift" Value="-1" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1" />
+        <Setter Property="infra:HoverMotion.Lift" Value="0" />
         <Setter Property="infra:HoverMotion.PressScale" Value="0.965" />
         <Setter Property="infra:HoverMotion.Duration" Value="180" />
         <Setter Property="infra:HoverMotion.EasePower" Value="4" />
@@ -418,8 +420,8 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="infra:HoverMotion.Enabled" Value="True" />
-        <Setter Property="infra:HoverMotion.Scale" Value="1.025" />
-        <Setter Property="infra:HoverMotion.Lift" Value="-0.5" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1" />
+        <Setter Property="infra:HoverMotion.Lift" Value="0" />
         <Setter Property="infra:HoverMotion.PressScale" Value="0.955" />
         <Setter Property="infra:HoverMotion.Duration" Value="170" />
         <Setter Property="infra:HoverMotion.EasePower" Value="4" />
@@ -500,7 +502,7 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="infra:HoverMotion.Enabled" Value="True" />
-        <Setter Property="infra:HoverMotion.Scale" Value="1.03" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1" />
         <Setter Property="infra:HoverMotion.Lift" Value="0" />
         <Setter Property="infra:HoverMotion.PressScale" Value="0.95" />
         <Setter Property="infra:HoverMotion.Duration" Value="150" />
@@ -622,7 +624,7 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="infra:HoverMotion.Enabled" Value="True" />
-        <Setter Property="infra:HoverMotion.Scale" Value="1.015" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1" />
         <Setter Property="infra:HoverMotion.Lift" Value="0" />
         <Setter Property="infra:HoverMotion.PressScale" Value="0.98" />
         <Setter Property="infra:HoverMotion.Duration" Value="160" />
@@ -731,8 +733,8 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="infra:HoverMotion.Enabled" Value="True" />
-        <Setter Property="infra:HoverMotion.Scale" Value="1.08" />
-        <Setter Property="infra:HoverMotion.Lift" Value="-1" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1" />
+        <Setter Property="infra:HoverMotion.Lift" Value="0" />
         <Setter Property="infra:HoverMotion.PressScale" Value="0.94" />
         <Setter Property="infra:HoverMotion.Duration" Value="160" />
         <Setter Property="Template">
@@ -844,7 +846,7 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="infra:HoverMotion.Enabled" Value="True" />
-        <Setter Property="infra:HoverMotion.Scale" Value="1.04" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1" />
         <Setter Property="infra:HoverMotion.Lift" Value="0" />
         <Setter Property="infra:HoverMotion.PressScale" Value="0.95" />
         <Setter Property="infra:HoverMotion.Duration" Value="150" />
@@ -957,7 +959,7 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="infra:HoverMotion.Enabled" Value="True" />
-        <Setter Property="infra:HoverMotion.Scale" Value="1.04" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1" />
         <Setter Property="infra:HoverMotion.Lift" Value="0" />
         <Setter Property="infra:HoverMotion.PressScale" Value="0.94" />
         <Setter Property="infra:HoverMotion.Duration" Value="130" />
@@ -1024,7 +1026,7 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="infra:HoverMotion.Enabled" Value="True" />
-        <Setter Property="infra:HoverMotion.Scale" Value="1.04" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1" />
         <Setter Property="infra:HoverMotion.Lift" Value="0" />
         <Setter Property="infra:HoverMotion.PressScale" Value="0.94" />
         <Setter Property="infra:HoverMotion.Duration" Value="130" />
@@ -1095,7 +1097,7 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="infra:HoverMotion.Enabled" Value="True" />
-        <Setter Property="infra:HoverMotion.Scale" Value="1.08" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1" />
         <Setter Property="infra:HoverMotion.Lift" Value="0" />
         <Setter Property="infra:HoverMotion.PressScale" Value="0.94" />
         <Setter Property="infra:HoverMotion.Duration" Value="150" />

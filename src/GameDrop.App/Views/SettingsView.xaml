@@ -78,7 +78,7 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Margin" Value="0,0,0,2" />
             <Setter Property="infra:HoverMotion.Enabled" Value="True" />
-            <Setter Property="infra:HoverMotion.Scale" Value="1.015" />
+            <Setter Property="infra:HoverMotion.Scale" Value="1" />
             <Setter Property="infra:HoverMotion.Lift" Value="0" />
             <Setter Property="infra:HoverMotion.PressScale" Value="0.98" />
             <Setter Property="infra:HoverMotion.Duration" Value="150" />

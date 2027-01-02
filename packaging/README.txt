@@ -1,4 +1,4 @@
-GameDrop 0.2.1
+GameDrop 1.0.0
 ==============
 Magnet-link game downloader for Windows.
 
@@ -18,7 +18,7 @@ Requirements
 
 Run GameDrop
 ------------
-Installer:  run GameDrop-Setup-0.2.1.exe. Setup creates a GameDrop
+Installer:  run GameDrop-Setup-1.0.0.exe. Setup creates a GameDrop
             desktop shortcut by default (clear the "Create a desktop
             shortcut" task if you do not want one), then start GameDrop
             from the Start menu or the desktop shortcut.
@@ -70,10 +70,11 @@ when a failed replacement leaves files in a state that needs a fresh ZIP.
 If the helper cannot be started at all, GameDrop stays open and shows an
 error so you can press "Update now" again.
 
-The built-in updater arrives in 0.2.1. Copies of 0.2.0 and older do not
-include it: 0.2.0's update button opens the GitHub release page in the
-browser once, where you can download and unzip the 0.2.1 portable ZIP.
-After you unzip 0.2.1, later releases update with one click.
+The built-in updater arrived in 0.2.1 and is included in 1.0.0.
+Copies of 0.2.0 and older do not include it: 0.2.0's update button
+opens the GitHub release page in the browser once, where you can
+download and unzip the 1.0.0 portable ZIP. After that, later releases
+update with one click.
 
 
 How magnet links work

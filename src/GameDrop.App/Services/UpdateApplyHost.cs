@@ -148,7 +148,7 @@ namespace GameDrop.App.Services
 
     /// <summary>
     /// Outcome the helper leaves for the restarted GameDrop so it can show a
-    /// short toast (for example "GameDrop updated to 0.2.1.").
+    /// short toast (for example "GameDrop updated to 1.0.0.").
     /// </summary>
     public sealed class UpdateApplyResult
     {

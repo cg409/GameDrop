@@ -67,7 +67,7 @@
                            Margin="0,0,12,0" />
                 <Button Style="{StaticResource HeaderActionButton}"
                         Command="{Binding AddFolderCommand}"
-                        ToolTip="Add an already-downloaded repack folder to this list"
+                        ToolTip="Add an already-downloaded FitGirl repack or other folder to install it through GameDrop"
                         AutomationProperties.Name="Add folder">
                     <StackPanel Orientation="Horizontal">
                         <Path Data="{StaticResource IconFolder}"
@@ -129,7 +129,7 @@
                         Padding="14,7"
                         FontSize="12.5"
                         Command="{Binding AddFolderCommand}"
-                        ToolTip="Add an already-downloaded repack folder to this list"
+                        ToolTip="Add an already-downloaded FitGirl repack or other folder to install it through GameDrop"
                         AutomationProperties.Name="Add folder">
                     <StackPanel Orientation="Horizontal">
                         <Path Data="{StaticResource IconFolder}"
@@ -144,6 +144,29 @@
                                    VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
+                <Border Style="{StaticResource InsetSurface}"
+                        Margin="0,16,0,0"
+                        Padding="12,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{StaticResource IconInfo}"
+                              Style="{StaticResource IconPath}"
+                              Stroke="{StaticResource AccentBrush}"
+                              StrokeThickness="1.5"
+                              Width="13" Height="13"
+                              VerticalAlignment="Top"
+                              Margin="0,2,8,0" />
+                        <TextBlock Grid.Column="1"
+                                   Text="Already downloaded a FitGirl repack another way? Add its folder here and GameDrop can install it for you."
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   LineHeight="17.5" />
+                    </Grid>
+                </Border>
             </StackPanel>
 
             <!-- Downloaded library cards -->

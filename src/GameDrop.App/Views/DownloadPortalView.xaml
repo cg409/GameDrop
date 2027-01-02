@@ -133,7 +133,7 @@
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="infra:HoverMotion.Enabled" Value="True" />
-            <Setter Property="infra:HoverMotion.Scale" Value="1.03" />
+            <Setter Property="infra:HoverMotion.Scale" Value="1" />
             <Setter Property="infra:HoverMotion.Lift" Value="0" />
             <Setter Property="infra:HoverMotion.PressScale" Value="0.96" />
             <Setter Property="infra:HoverMotion.Duration" Value="150" />
