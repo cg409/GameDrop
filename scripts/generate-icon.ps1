@@ -1,12 +1,12 @@
-﻿# Generates the GameDrop brand assets from the supplied G-Kit logo
-# (src\GameDrop.App\Assets\gkit-logo.png):
-#   - src\GameDrop.App\Assets\gkit-logo-tile.png: the G-Kit mark in porcelain
+﻿# Generates the GameDrop brand assets from the supplied logo
+# (src\GameDrop.App\Assets\gamedrop-logo.png):
+#   - src\GameDrop.App\Assets\gamedrop-logo-tile.png: the GameDrop mark in porcelain
 #     white on a deep crimson rounded tile with a dark rim and a soft sheen.
 #     The crimson fill keeps the icon unmistakable in File Explorer next to
 #     pale DLL icons, on the dark title bar and in the taskbar.
 #   - src\GameDrop.App\Assets\GameDrop.ico: multi-resolution application icon
 #     drawn from the same tile (PNG-compressed 32bpp frames).
-# The original transparent gkit-logo.png is never modified.
+# The original transparent gamedrop-logo.png is never modified.
 [CmdletBinding()]
 param(
     [string]$OutputPath = '',
@@ -20,13 +20,13 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 if ([string]::IsNullOrWhiteSpace($SourcePath)) {
-    $SourcePath = Join-Path $PSScriptRoot '..\src\GameDrop.App\Assets\gkit-logo.png'
+    $SourcePath = Join-Path $PSScriptRoot '..\src\GameDrop.App\Assets\gamedrop-logo.png'
 }
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
     $OutputPath = Join-Path $PSScriptRoot '..\src\GameDrop.App\Assets\GameDrop.ico'
 }
 if ([string]::IsNullOrWhiteSpace($TilePath)) {
-    $TilePath = Join-Path $PSScriptRoot '..\src\GameDrop.App\Assets\gkit-logo-tile.png'
+    $TilePath = Join-Path $PSScriptRoot '..\src\GameDrop.App\Assets\gamedrop-logo-tile.png'
 }
 
 Add-Type -AssemblyName System.Drawing

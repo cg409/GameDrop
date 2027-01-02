@@ -794,7 +794,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Image Source="/GameDrop;component/Assets/gkit-logo-tile.png"
+                            <Image Source="/GameDrop;component/Assets/gamedrop-logo-tile.png"
                                    Width="44" Height="44"
                                    VerticalAlignment="Center"
                                    RenderOptions.BitmapScalingMode="HighQuality" />
@@ -804,11 +804,10 @@
                                            FontSize="17"
                                            FontWeight="SemiBold"
                                            Foreground="{StaticResource TextPrimaryBrush}" />
-                                <TextBlock FontSize="11.5"
+                                <TextBlock Text="Magnet and direct downloader"
+                                           FontSize="11.5"
                                            Foreground="{StaticResource TextMutedBrush}"
-                                           Margin="0,1,0,0">
-                                    <Run Text="Magnet and direct downloader" /><Run Text="  ·  powered by " /><Run Text="G-Kit" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
-                                </TextBlock>
+                                           Margin="0,1,0,0" />
                             </StackPanel>
                             <Border Grid.Column="2" Style="{StaticResource SettingsChip}" VerticalAlignment="Center">
                                 <TextBlock Style="{StaticResource SettingsChipText}">

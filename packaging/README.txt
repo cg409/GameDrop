@@ -1,6 +1,6 @@
 GameDrop 0.2.1
 ==============
-Magnet-link game downloader for Windows. Powered by G-Kit.
+Magnet-link game downloader for Windows.
 
 Click a magnet or direct HTTP/HTTPS download link on a game site and it
 opens straight in GameDrop. Review the files, pick a folder and press Start

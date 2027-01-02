@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- GameDrop palette, matched to the G-Kit mark: neutral charcoal surfaces,
+    <!-- GameDrop palette, matched to the app icon: neutral charcoal surfaces,
          one crimson accent drawn from the logo and clear semantic status
          colors. Flat, low-contrast chrome so the content (transfers, files,
          progress) carries the screen. -->
