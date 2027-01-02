@@ -19,7 +19,7 @@
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="30"
                             ResizeBorderThickness="0"
-                            CornerRadius="0"
+                            CornerRadius="18"
                             GlassFrameThickness="0"
                             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
@@ -31,7 +31,7 @@
             Background="{StaticResource SurfaceBrush}"
             BorderBrush="{StaticResource DialogBorderBrush}"
             BorderThickness="1"
-            CornerRadius="0"
+            CornerRadius="{StaticResource DialogCornerRadius}"
             Padding="26,22,26,20"
             RenderTransformOrigin="0.5,0.5">
         <Border.RenderTransform>
@@ -41,7 +41,7 @@
             <Border x:Name="IconBadge"
                     Width="38"
                     Height="38"
-                    CornerRadius="8"
+                    CornerRadius="{StaticResource PanelCornerRadius}"
                     HorizontalAlignment="Left"
                     Background="{StaticResource AccentSurfaceBrush}"
                     BorderBrush="{StaticResource AccentBorderBrush}"

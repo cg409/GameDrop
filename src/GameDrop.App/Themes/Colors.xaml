@@ -24,6 +24,20 @@
     <Color x:Key="DangerColor">#F28480</Color>
     <Color x:Key="PurpleColor">#C79BE8</Color>
 
+    <!-- Shape system: a single curved language for buttons, cards, chips,
+         inputs and dialogs. Radii are generous on purpose so no control
+         reads as a hard 90-degree rectangle. -->
+    <CornerRadius x:Key="ButtonCornerRadius">16</CornerRadius>
+    <CornerRadius x:Key="SmallButtonCornerRadius">11</CornerRadius>
+    <CornerRadius x:Key="CardCornerRadius">14</CornerRadius>
+    <CornerRadius x:Key="PanelCornerRadius">12</CornerRadius>
+    <CornerRadius x:Key="ChipCornerRadius">10</CornerRadius>
+    <CornerRadius x:Key="InputCornerRadius">12</CornerRadius>
+    <CornerRadius x:Key="DialogCornerRadius">20</CornerRadius>
+    <CornerRadius x:Key="NotificationCornerRadius">16</CornerRadius>
+    <CornerRadius x:Key="NavCornerRadius">14</CornerRadius>
+    <CornerRadius x:Key="TooltipCornerRadius">10</CornerRadius>
+
     <!-- Core brushes -->
     <SolidColorBrush x:Key="AppBackgroundBrush" Color="{StaticResource AppBackgroundColor}" />
     <SolidColorBrush x:Key="SidebarBrush" Color="{StaticResource SidebarColor}" />

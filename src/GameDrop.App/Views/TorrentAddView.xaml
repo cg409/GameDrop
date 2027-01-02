@@ -7,16 +7,15 @@
         <Style x:Key="FactChip" TargetType="Border" BasedOn="{StaticResource ChipBorder}">
             <Setter Property="Background" Value="{StaticResource SubtleSurfaceBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource SubtleBorderBrush}" />
-            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="Padding" Value="9,3" />
             <Setter Property="Margin" Value="0,0,6,6" />
-            <Setter Property="CornerRadius" Value="4" />
         </Style>
 
         <Style x:Key="FileRowBorder" TargetType="Border">
-            <Setter Property="Padding" Value="11,8" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Margin" Value="4,1" />
+            <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{StaticResource RowDividerBrush}" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="{StaticResource CardHoverBrush}" />
@@ -39,7 +38,7 @@
             Background="{StaticResource SurfaceBrush}"
             BorderBrush="{StaticResource DialogBorderBrush}"
             BorderThickness="1"
-            CornerRadius="8"
+            CornerRadius="{StaticResource DialogCornerRadius}"
             SnapsToDevicePixels="True">
         <Border.Effect>
             <DropShadowEffect BlurRadius="28" ShadowDepth="8" Direction="270"
@@ -61,7 +60,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Border Width="38" Height="38" CornerRadius="8"
+                <Border Width="38" Height="38" CornerRadius="{StaticResource PanelCornerRadius}"
                         Background="{StaticResource AccentSurfaceBrush}"
                         BorderBrush="{StaticResource AccentBorderBrush}"
                         BorderThickness="1"
@@ -271,7 +270,7 @@
                             Background="{StaticResource PanelSurfaceBrush}"
                             BorderBrush="{StaticResource PanelBorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="6"
+                            CornerRadius="{StaticResource PanelCornerRadius}"
                             Padding="11,8"
                             Margin="0,0,0,12"
                             SnapsToDevicePixels="True">
@@ -281,7 +280,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Border Width="26" Height="26"
-                                    CornerRadius="6"
+                                    CornerRadius="9"
                                     VerticalAlignment="Center"
                                     Background="{StaticResource AccentSurfaceBrush}"
                                     BorderBrush="{StaticResource AccentBorderBrush}"
@@ -348,11 +347,11 @@
                                 Background="{StaticResource FieldSurfaceBrush}"
                                 BorderBrush="{StaticResource PanelBorderBrush}"
                                 BorderThickness="1"
-                                CornerRadius="6"
+                                CornerRadius="{StaticResource PanelCornerRadius}"
                                 ClipToBounds="True">
                             <ScrollViewer VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled"
-                                          Padding="0,2"
+                                          Padding="0,3"
                                           Focusable="False">
                                 <ItemsControl ItemsSource="{Binding Files}">
                                     <ItemsControl.ItemTemplate>
@@ -447,7 +446,7 @@
                         Background="{StaticResource StartingOverlayBrush}"
                         BorderBrush="{StaticResource AccentBorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="6"
+                        CornerRadius="{StaticResource PanelCornerRadius}"
                         Visibility="{Binding IsStarting, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel VerticalAlignment="Center"
                                 HorizontalAlignment="Center"

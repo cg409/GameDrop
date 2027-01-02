@@ -8,7 +8,7 @@
             <Setter Property="Background" Value="{StaticResource CardSurfaceBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
             <Setter Property="Padding" Value="16,14" />
             <Setter Property="SnapsToDevicePixels" Value="True" />
         </Style>
@@ -95,7 +95,7 @@
                         infra:RevealMotion.Duration="260"
                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
                 <Border Width="56" Height="56"
-                        CornerRadius="10"
+                        CornerRadius="{StaticResource CardCornerRadius}"
                         HorizontalAlignment="Center"
                         Background="{StaticResource SurfaceBrush}"
                         BorderBrush="{StaticResource BorderSubtleBrush}"

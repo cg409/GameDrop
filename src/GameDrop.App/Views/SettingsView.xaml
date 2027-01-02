@@ -52,7 +52,7 @@
 
         <Style x:Key="PathSurface" TargetType="Border" BasedOn="{StaticResource InsetSurface}">
             <Setter Property="Padding" Value="12,9" />
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="{StaticResource PanelCornerRadius}" />
         </Style>
 
         <Style x:Key="SettingsChip" TargetType="Border" BasedOn="{StaticResource ChipBorder}">
@@ -77,6 +77,11 @@
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="infra:HoverMotion.Enabled" Value="True" />
+            <Setter Property="infra:HoverMotion.Scale" Value="1.015" />
+            <Setter Property="infra:HoverMotion.Lift" Value="0" />
+            <Setter Property="infra:HoverMotion.PressScale" Value="0.98" />
+            <Setter Property="infra:HoverMotion.Duration" Value="150" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
@@ -84,32 +89,47 @@
                                 Background="Transparent"
                                 BorderBrush="Transparent"
                                 BorderThickness="1"
-                                CornerRadius="6"
+                                CornerRadius="{StaticResource NavCornerRadius}"
                                 SnapsToDevicePixels="True">
                             <Grid>
+                                <Border x:Name="HoverLayer"
+                                        Background="{StaticResource NavHoverSurfaceBrush}"
+                                        CornerRadius="{StaticResource NavCornerRadius}"
+                                        Opacity="0" />
                                 <Border x:Name="SelectedLayer"
                                         Background="{StaticResource NavSelectedSurfaceBrush}"
                                         BorderBrush="{StaticResource NavSelectedBorderBrush}"
                                         BorderThickness="1"
-                                        CornerRadius="6"
+                                        CornerRadius="{StaticResource NavCornerRadius}"
                                         Opacity="0" />
                                 <Border x:Name="AccentRail"
                                         Width="3"
-                                        Height="18"
+                                        Height="20"
                                         CornerRadius="1.5"
                                         HorizontalAlignment="Left"
                                         VerticalAlignment="Center"
                                         Background="{StaticResource AccentBrush}"
-                                        Margin="-1,0,0,0"
-                                        Opacity="0" />
-                                <ContentPresenter Margin="8,7,8,7"
+                                        Margin="5,0,0,0"
+                                        RenderTransformOrigin="0.5,0.5"
+                                        Opacity="0">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="{StaticResource AccentColor}"
+                                                          BlurRadius="10"
+                                                          ShadowDepth="0"
+                                                          Opacity="0.75" />
+                                    </Border.Effect>
+                                    <Border.RenderTransform>
+                                        <ScaleTransform ScaleY="1" />
+                                    </Border.RenderTransform>
+                                </Border>
+                                <ContentPresenter Margin="12,7,8,7"
                                                   HorizontalAlignment="Stretch"
                                                   VerticalAlignment="Center" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{StaticResource NavHoverSurfaceBrush}" />
+                                <Setter TargetName="HoverLayer" Property="Opacity" Value="1" />
                                 <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
@@ -120,6 +140,64 @@
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentRingBrush}" />
                             </Trigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                    <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <MultiDataTrigger.EnterActions>
+                                    <BeginStoryboard x:Name="SettingsNavHoverStoryboard">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             From="0" To="1" Duration="0:0:0.14">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </MultiDataTrigger.EnterActions>
+                                <MultiDataTrigger.ExitActions>
+                                    <StopStoryboard BeginStoryboardName="SettingsNavHoverStoryboard" />
+                                </MultiDataTrigger.ExitActions>
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                    <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <MultiDataTrigger.EnterActions>
+                                    <BeginStoryboard x:Name="SettingsNavSelectedStoryboard">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="SelectedLayer"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             From="0" To="1" Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="AccentRail"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             From="0" To="1" Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="AccentRail"
+                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                             From="0.35" To="1" Duration="0:0:0.28">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <BackEase EasingMode="EaseOut" Amplitude="0.35" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </MultiDataTrigger.EnterActions>
+                                <MultiDataTrigger.ExitActions>
+                                    <StopStoryboard BeginStoryboardName="SettingsNavSelectedStoryboard" />
+                                </MultiDataTrigger.ExitActions>
+                            </MultiDataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -141,29 +219,87 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Root"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="5"
-                                Padding="{TemplateBinding Padding}"
-                                SnapsToDevicePixels="True">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        <Grid x:Name="Root" Background="Transparent" SnapsToDevicePixels="True">
+                            <Border x:Name="Surface"
+                                    CornerRadius="{StaticResource ChipCornerRadius}"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" />
+                            <Border x:Name="HoverLayer"
+                                    CornerRadius="{StaticResource ChipCornerRadius}"
+                                    Background="{StaticResource SurfaceHoverBrush}"
+                                    Opacity="0" />
+                            <Border x:Name="SelectedLayer"
+                                    CornerRadius="{StaticResource ChipCornerRadius}"
+                                    Background="{StaticResource SurfaceRaisedBrush}"
+                                    BorderBrush="{StaticResource ButtonBorderHoverBrush}"
+                                    BorderThickness="1"
+                                    Opacity="0" />
+                            <Border x:Name="FocusRing"
+                                    CornerRadius="{StaticResource ChipCornerRadius}"
+                                    BorderBrush="{StaticResource AccentRingBrush}"
+                                    BorderThickness="1.5"
+                                    Opacity="0" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="Center" />
-                        </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
+                                <Setter TargetName="HoverLayer" Property="Opacity" Value="1" />
                                 <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
-                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource ButtonBorderHoverBrush}" />
+                                <Setter TargetName="SelectedLayer" Property="Opacity" Value="1" />
                                 <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentRingBrush}" />
+                                <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
                             </Trigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                    <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <MultiDataTrigger.EnterActions>
+                                    <BeginStoryboard x:Name="ModeHoverStoryboard">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             From="0" To="1" Duration="0:0:0.14">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </MultiDataTrigger.EnterActions>
+                                <MultiDataTrigger.ExitActions>
+                                    <StopStoryboard BeginStoryboardName="ModeHoverStoryboard" />
+                                </MultiDataTrigger.ExitActions>
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                    <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <MultiDataTrigger.EnterActions>
+                                    <BeginStoryboard x:Name="ModeSelectedStoryboard">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="SelectedLayer"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             From="0" To="1" Duration="0:0:0.18">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </MultiDataTrigger.EnterActions>
+                                <MultiDataTrigger.ExitActions>
+                                    <StopStoryboard BeginStoryboardName="ModeSelectedStoryboard" />
+                                </MultiDataTrigger.ExitActions>
+                            </MultiDataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -1409,7 +1545,7 @@
                     <Border Background="{StaticResource RailPanelBrush}"
                             BorderBrush="{StaticResource RailPanelBorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="6"
+                            CornerRadius="{StaticResource PanelCornerRadius}"
                             Padding="10,8"
                             Margin="0,0,0,8">
                         <Grid>

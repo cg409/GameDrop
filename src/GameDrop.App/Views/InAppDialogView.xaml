@@ -8,7 +8,7 @@
             Background="{StaticResource SurfaceBrush}"
             BorderBrush="{StaticResource DialogBorderBrush}"
             BorderThickness="1"
-            CornerRadius="8"
+            CornerRadius="{StaticResource DialogCornerRadius}"
             Padding="24,20,24,18"
             SnapsToDevicePixels="True"
             AutomationProperties.Name="{Binding Title}">
@@ -20,7 +20,7 @@
         <StackPanel>
             <Border Width="38"
                     Height="38"
-                    CornerRadius="8"
+                    CornerRadius="{StaticResource PanelCornerRadius}"
                     HorizontalAlignment="Left"
                     Background="{StaticResource AccentSurfaceBrush}"
                     BorderBrush="{StaticResource AccentBorderBrush}"

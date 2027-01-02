@@ -10,7 +10,7 @@
             Background="{StaticResource SurfaceBrush}"
             BorderBrush="{StaticResource DialogBorderBrush}"
             BorderThickness="1"
-            CornerRadius="8"
+            CornerRadius="{StaticResource DialogCornerRadius}"
             Padding="24,20,24,18"
             SnapsToDevicePixels="True"
             AutomationProperties.Name="{Binding Title}">
@@ -29,7 +29,7 @@
                 </Grid.ColumnDefinitions>
                 <Border Width="38"
                         Height="38"
-                        CornerRadius="8"
+                        CornerRadius="{StaticResource PanelCornerRadius}"
                         VerticalAlignment="Top"
                         Background="{StaticResource AccentSurfaceBrush}"
                         BorderBrush="{StaticResource AccentBorderBrush}"

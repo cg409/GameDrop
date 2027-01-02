@@ -94,14 +94,13 @@
         <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
         <Setter Property="Padding" Value="16" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
 
     <Style x:Key="CardCompact" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="Padding" Value="14" />
-        <Setter Property="CornerRadius" Value="6" />
     </Style>
 
     <Style x:Key="InteractiveCard" TargetType="Border" BasedOn="{StaticResource Card}">
@@ -117,13 +116,13 @@
         <Setter Property="Background" Value="{StaticResource InputBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="{StaticResource PanelCornerRadius}" />
         <Setter Property="Padding" Value="12" />
     </Style>
 
     <Style x:Key="ChipBorder" TargetType="Border">
-        <Setter Property="CornerRadius" Value="4" />
-        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="CornerRadius" Value="{StaticResource ChipCornerRadius}" />
+        <Setter Property="Padding" Value="9,2" />
         <Setter Property="Background" Value="{StaticResource NeutralSurfaceBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -149,6 +148,11 @@
 
     <!-- ===================== Buttons ===================== -->
 
+    <!-- Shared button motion language: every action button is pill-curved,
+         lifts and scales slightly through HoverMotion, cross-fades its
+         hover/pressed fill, and blooms a soft glow. Primary actions add a
+         single sheen sweep. All animated parts are gated by the Windows
+         "Animation effects" setting via MotionSettings. -->
     <Style x:Key="PrimaryButton" TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource AccentForegroundBrush}" />
         <Setter Property="Background" Value="{StaticResource AccentFillBrush}" />
@@ -156,37 +160,129 @@
         <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="Padding" Value="16,6" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="infra:HoverMotion.Enabled" Value="True" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1.035" />
+        <Setter Property="infra:HoverMotion.Lift" Value="-1.5" />
+        <Setter Property="infra:HoverMotion.PressScale" Value="0.955" />
+        <Setter Property="infra:HoverMotion.Duration" Value="170" />
+        <Setter Property="infra:HoverMotion.EasePower" Value="4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4"
-                            Padding="{TemplateBinding Padding}"
-                            SnapsToDevicePixels="True">
-                        <ContentPresenter HorizontalAlignment="Center"
+                    <Grid x:Name="Root"
+                          Background="Transparent"
+                          SnapsToDevicePixels="True">
+                        <Border x:Name="Glow"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{StaticResource AccentFillBrush}"
+                                Opacity="0"
+                                IsHitTestVisible="False">
+                            <Border.Effect>
+                                <DropShadowEffect Color="{StaticResource AccentColor}"
+                                                  BlurRadius="20"
+                                                  ShadowDepth="0"
+                                                  Opacity="0.62" />
+                            </Border.Effect>
+                        </Border>
+                        <Border x:Name="Surface"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" />
+                        <Border x:Name="HoverLayer"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{StaticResource AccentFillHoverBrush}"
+                                Opacity="0" />
+                        <Border x:Name="PressLayer"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{StaticResource AccentFillPressedBrush}"
+                                Opacity="0" />
+                        <Border x:Name="Sheen"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                IsHitTestVisible="False"
+                                Opacity="0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="-0.45,0.5" EndPoint="0.15,0.5">
+                                    <GradientStop Offset="0" Color="#00FFFFFF" />
+                                    <GradientStop Offset="0.5" Color="#66FFFFFF" />
+                                    <GradientStop Offset="1" Color="#00FFFFFF" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Border x:Name="FocusRing"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                BorderBrush="{StaticResource FocusRingBrush}"
+                                BorderThickness="1.5"
+                                Opacity="0" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
                                           VerticalAlignment="Center"
                                           RecognizesAccessKey="True" />
-                    </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource AccentFillHoverBrush}" />
+                            <Setter TargetName="HoverLayer" Property="Opacity" Value="1" />
+                            <Setter TargetName="Glow" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource AccentFillPressedBrush}" />
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource FocusRingBrush}" />
+                            <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.45" />
                         </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="PrimaryHoverStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.16">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="Glow"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="Sheen"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.01" />
+                                        <PointAnimation Storyboard.TargetName="Sheen"
+                                                        Storyboard.TargetProperty="(Border.Background).(LinearGradientBrush.StartPoint)"
+                                                        From="-0.45,0.5" To="1.45,0.5" Duration="0:0:0.62">
+                                            <PointAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </PointAnimation.EasingFunction>
+                                        </PointAnimation>
+                                        <PointAnimation Storyboard.TargetName="Sheen"
+                                                        Storyboard.TargetProperty="(Border.Background).(LinearGradientBrush.EndPoint)"
+                                                        From="0.15,0.5" To="2.05,0.5" Duration="0:0:0.62">
+                                            <PointAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </PointAnimation.EasingFunction>
+                                        </PointAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="PrimaryHoverStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -201,37 +297,109 @@
         <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="Padding" Value="14,6" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="infra:HoverMotion.Enabled" Value="True" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1.025" />
+        <Setter Property="infra:HoverMotion.Lift" Value="-1" />
+        <Setter Property="infra:HoverMotion.PressScale" Value="0.965" />
+        <Setter Property="infra:HoverMotion.Duration" Value="180" />
+        <Setter Property="infra:HoverMotion.EasePower" Value="4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4"
-                            Padding="{TemplateBinding Padding}"
-                            SnapsToDevicePixels="True">
-                        <ContentPresenter HorizontalAlignment="Center"
+                    <Grid x:Name="Root"
+                          Background="Transparent"
+                          SnapsToDevicePixels="True">
+                        <Border x:Name="Glow"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{StaticResource ButtonSurfaceBrush}"
+                                Opacity="0"
+                                IsHitTestVisible="False">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#000000"
+                                                  BlurRadius="16"
+                                                  ShadowDepth="2"
+                                                  Direction="270"
+                                                  Opacity="0.55" />
+                            </Border.Effect>
+                        </Border>
+                        <Border x:Name="Surface"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" />
+                        <Border x:Name="HoverLayer"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{StaticResource ButtonSurfaceHoverBrush}"
+                                Opacity="0" />
+                        <Border x:Name="PressLayer"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{StaticResource ButtonSurfacePressedBrush}"
+                                Opacity="0" />
+                        <Border x:Name="HoverBorder"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                BorderBrush="{StaticResource ButtonBorderHoverBrush}"
+                                BorderThickness="1"
+                                Opacity="0" />
+                        <Border x:Name="FocusRing"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                BorderBrush="{StaticResource FocusRingBrush}"
+                                BorderThickness="1.5"
+                                Opacity="0" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
                                           VerticalAlignment="Center"
                                           RecognizesAccessKey="True" />
-                    </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource ButtonSurfaceHoverBrush}" />
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource ButtonBorderHoverBrush}" />
+                            <Setter TargetName="HoverLayer" Property="Opacity" Value="1" />
+                            <Setter TargetName="HoverBorder" Property="Opacity" Value="1" />
+                            <Setter TargetName="Glow" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource ButtonSurfacePressedBrush}" />
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource FocusRingBrush}" />
+                            <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.42" />
                         </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="SecondaryHoverStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.15">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBorder"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Glow"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="SecondaryHoverStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -244,38 +412,77 @@
         <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="Padding" Value="9,5" />
+        <Setter Property="Padding" Value="10,6" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="infra:HoverMotion.Enabled" Value="True" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1.025" />
+        <Setter Property="infra:HoverMotion.Lift" Value="-0.5" />
+        <Setter Property="infra:HoverMotion.PressScale" Value="0.955" />
+        <Setter Property="infra:HoverMotion.Duration" Value="170" />
+        <Setter Property="infra:HoverMotion.EasePower" Value="4" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center"
+                    <Grid x:Name="Root"
+                          Background="Transparent"
+                          SnapsToDevicePixels="True">
+                        <Border x:Name="HoverLayer"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{StaticResource SurfaceHoverBrush}"
+                                Opacity="0" />
+                        <Border x:Name="PressLayer"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{StaticResource ButtonSurfacePressedBrush}"
+                                Opacity="0" />
+                        <Border x:Name="FocusRing"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                BorderBrush="{StaticResource FocusRingBrush}"
+                                BorderThickness="1.5"
+                                Opacity="0" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
                                           VerticalAlignment="Center"
                                           RecognizesAccessKey="True" />
-                    </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
+                            <Setter TargetName="HoverLayer" Property="Opacity" Value="1" />
                             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource ButtonSurfacePressedBrush}" />
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource FocusRingBrush}" />
+                            <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.4" />
                         </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="GhostHoverStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.15">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="GhostHoverStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -288,22 +495,33 @@
         <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Padding" Value="4,3" />
+        <Setter Property="Padding" Value="7,4" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="infra:HoverMotion.Enabled" Value="True" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1.03" />
+        <Setter Property="infra:HoverMotion.Lift" Value="0" />
+        <Setter Property="infra:HoverMotion.PressScale" Value="0.95" />
+        <Setter Property="infra:HoverMotion.Duration" Value="150" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="4"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Grid x:Name="Root"
+                          Background="Transparent"
+                          SnapsToDevicePixels="True">
+                        <Border x:Name="HoverLayer"
+                                CornerRadius="{StaticResource TooltipCornerRadius}"
+                                Background="{StaticResource AccentWashBrush}"
+                                Opacity="0" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Foreground" Value="{StaticResource AccentHoverBrush}" />
+                            <Setter TargetName="HoverLayer" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Root" Property="Opacity" Value="0.75" />
@@ -322,29 +540,63 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center"
+                    <Grid x:Name="Root"
+                          Background="Transparent"
+                          SnapsToDevicePixels="True">
+                        <Border x:Name="HoverLayer"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{StaticResource DangerSurfaceBrush}"
+                                Opacity="0" />
+                        <Border x:Name="PressLayer"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                Background="{StaticResource DangerSurfaceBrush}"
+                                Opacity="0" />
+                        <Border x:Name="FocusRing"
+                                CornerRadius="{StaticResource ButtonCornerRadius}"
+                                BorderBrush="{StaticResource FocusRingBrush}"
+                                BorderThickness="1.5"
+                                Opacity="0" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
                                           VerticalAlignment="Center" />
-                    </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource DangerSurfaceBrush}" />
+                            <Setter TargetName="HoverLayer" Property="Opacity" Value="1" />
                             <Setter Property="Foreground" Value="#FF9E9B" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.75" />
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1" />
+                            <Setter TargetName="Root" Property="Opacity" Value="0.8" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource FocusRingBrush}" />
+                            <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.4" />
                         </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="DangerHoverStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.15">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="DangerHoverStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -369,6 +621,11 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="infra:HoverMotion.Enabled" Value="True" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1.015" />
+        <Setter Property="infra:HoverMotion.Lift" Value="0" />
+        <Setter Property="infra:HoverMotion.PressScale" Value="0.98" />
+        <Setter Property="infra:HoverMotion.Duration" Value="160" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -376,12 +633,18 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4"
+                            CornerRadius="{StaticResource NavCornerRadius}"
                             SnapsToDevicePixels="True">
                         <Grid>
+                            <Border x:Name="HoverLayer"
+                                    Background="{StaticResource NavHoverSurfaceBrush}"
+                                    CornerRadius="{StaticResource NavCornerRadius}"
+                                    Opacity="0" />
                             <Border x:Name="SelectedLayer"
                                     Background="{StaticResource NavSelectedSurfaceBrush}"
-                                    CornerRadius="4"
+                                    BorderBrush="{StaticResource NavSelectedBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource NavCornerRadius}"
                                     Opacity="0" />
                             <ContentPresenter VerticalAlignment="Stretch"
                                               HorizontalAlignment="Stretch" />
@@ -397,6 +660,50 @@
                         <DataTrigger Binding="{Binding IsSelected}" Value="True">
                             <Setter TargetName="SelectedLayer" Property="Opacity" Value="1" />
                         </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="NavHoverStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.15">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="NavHoverStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsSelected}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="NavSelectedStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SelectedLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="NavSelectedStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -423,25 +730,90 @@
         <Setter Property="Height" Value="36" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="infra:HoverMotion.Enabled" Value="True" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1.08" />
+        <Setter Property="infra:HoverMotion.Lift" Value="-1" />
+        <Setter Property="infra:HoverMotion.PressScale" Value="0.94" />
+        <Setter Property="infra:HoverMotion.Duration" Value="160" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="4"
-                            SnapsToDevicePixels="True">
+                    <Grid x:Name="Root"
+                          Background="Transparent"
+                          SnapsToDevicePixels="True">
+                        <Border x:Name="Glow"
+                                CornerRadius="18"
+                                Background="{StaticResource AccentFillBrush}"
+                                Opacity="0"
+                                IsHitTestVisible="False">
+                            <Border.Effect>
+                                <DropShadowEffect Color="{StaticResource AccentColor}"
+                                                  BlurRadius="18"
+                                                  ShadowDepth="0"
+                                                  Opacity="0.65" />
+                            </Border.Effect>
+                        </Border>
+                        <Border x:Name="Surface"
+                                CornerRadius="18"
+                                Background="{TemplateBinding Background}" />
+                        <Border x:Name="HoverLayer"
+                                CornerRadius="18"
+                                Background="{StaticResource AccentFillHoverBrush}"
+                                Opacity="0" />
+                        <Border x:Name="PressLayer"
+                                CornerRadius="18"
+                                Background="{StaticResource AccentFillPressedBrush}"
+                                Opacity="0" />
+                        <Border x:Name="FocusRing"
+                                CornerRadius="18"
+                                BorderBrush="{StaticResource FocusRingBrush}"
+                                BorderThickness="1.5"
+                                Opacity="0" />
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource AccentFillHoverBrush}" />
+                            <Setter TargetName="HoverLayer" Property="Opacity" Value="1" />
+                            <Setter TargetName="Glow" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.8" />
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.4" />
                         </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="PlayHoverStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.15">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="Glow"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="PlayHoverStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -451,7 +823,7 @@
     <Style x:Key="IconTile" TargetType="Border">
         <Setter Property="Width" Value="34" />
         <Setter Property="Height" Value="34" />
-        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="CornerRadius" Value="{StaticResource SmallButtonCornerRadius}" />
         <Setter Property="Background" Value="{StaticResource NeutralSurfaceBrush}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
@@ -468,28 +840,102 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="Padding" Value="12,5" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="infra:HoverMotion.Enabled" Value="True" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1.04" />
+        <Setter Property="infra:HoverMotion.Lift" Value="0" />
+        <Setter Property="infra:HoverMotion.PressScale" Value="0.95" />
+        <Setter Property="infra:HoverMotion.Duration" Value="150" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Grid x:Name="Root" Background="Transparent" SnapsToDevicePixels="True">
+                        <Border x:Name="Surface"
+                                CornerRadius="{StaticResource ChipCornerRadius}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" />
+                        <Border x:Name="HoverLayer"
+                                CornerRadius="{StaticResource ChipCornerRadius}"
+                                Background="{StaticResource SurfaceHoverBrush}"
+                                BorderBrush="{StaticResource ButtonBorderHoverBrush}"
+                                BorderThickness="1"
+                                Opacity="0" />
+                        <Border x:Name="SelectedLayer"
+                                CornerRadius="{StaticResource ChipCornerRadius}"
+                                Background="{StaticResource AccentSurfaceBrush}"
+                                BorderBrush="{StaticResource AccentBorderBrush}"
+                                BorderThickness="1"
+                                Opacity="0" />
+                        <Border x:Name="FocusRing"
+                                CornerRadius="{StaticResource ChipCornerRadius}"
+                                BorderBrush="{StaticResource FocusRingBrush}"
+                                BorderThickness="1.5"
+                                Opacity="0" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource ButtonBorderHoverBrush}" />
+                            <Setter TargetName="HoverLayer" Property="Opacity" Value="1" />
                             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.4" />
                         </Trigger>
+                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                            <Setter TargetName="SelectedLayer" Property="Opacity" Value="1" />
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="ChipHoverStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.14">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="ChipHoverStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsSelected}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="ChipSelectedStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SelectedLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="ChipSelectedStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -510,20 +956,61 @@
         <Setter Property="Height" Value="46" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="infra:HoverMotion.Enabled" Value="True" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1.04" />
+        <Setter Property="infra:HoverMotion.Lift" Value="0" />
+        <Setter Property="infra:HoverMotion.PressScale" Value="0.94" />
+        <Setter Property="infra:HoverMotion.Duration" Value="130" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" Background="{TemplateBinding Background}">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <Border x:Name="HoverLayer"
+                                CornerRadius="{StaticResource SmallButtonCornerRadius}"
+                                Background="{StaticResource SurfaceHoverBrush}"
+                                Margin="4,5"
+                                Opacity="0" />
+                        <Border x:Name="FocusRing"
+                                CornerRadius="{StaticResource SmallButtonCornerRadius}"
+                                BorderBrush="{StaticResource FocusRingBrush}"
+                                BorderThickness="1.5"
+                                Margin="4,5"
+                                Opacity="0" />
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
+                            <Setter TargetName="HoverLayer" Property="Opacity" Value="1" />
                             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.7" />
+                            <Setter TargetName="Root" Property="Opacity" Value="0.72" />
                         </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="WindowButtonHoverStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.12">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="WindowButtonHoverStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -536,20 +1023,61 @@
         <Setter Property="Height" Value="46" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="infra:HoverMotion.Enabled" Value="True" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1.04" />
+        <Setter Property="infra:HoverMotion.Lift" Value="0" />
+        <Setter Property="infra:HoverMotion.PressScale" Value="0.94" />
+        <Setter Property="infra:HoverMotion.Duration" Value="130" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" Background="Transparent">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <Border x:Name="HoverLayer"
+                                CornerRadius="{StaticResource SmallButtonCornerRadius}"
+                                Background="#C42B1C"
+                                Margin="4,5"
+                                Opacity="0" />
+                        <Border x:Name="FocusRing"
+                                CornerRadius="{StaticResource SmallButtonCornerRadius}"
+                                BorderBrush="{StaticResource FocusRingBrush}"
+                                BorderThickness="1.5"
+                                Margin="4,5"
+                                Opacity="0" />
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#C42B1C" />
+                            <Setter TargetName="HoverLayer" Property="Opacity" Value="1" />
                             <Setter Property="Foreground" Value="White" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Root" Property="Opacity" Value="0.75" />
                         </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="CloseButtonHoverStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.12">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="CloseButtonHoverStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -566,22 +1094,41 @@
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="infra:HoverMotion.Enabled" Value="True" />
+        <Setter Property="infra:HoverMotion.Scale" Value="1.08" />
+        <Setter Property="infra:HoverMotion.Lift" Value="0" />
+        <Setter Property="infra:HoverMotion.PressScale" Value="0.94" />
+        <Setter Property="infra:HoverMotion.Duration" Value="150" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Avatar"
-                            CornerRadius="16"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Grid x:Name="Root" Background="Transparent">
+                        <Border x:Name="Glow"
+                                CornerRadius="16"
+                                Background="{StaticResource AccentFillBrush}"
+                                Opacity="0"
+                                IsHitTestVisible="False">
+                            <Border.Effect>
+                                <DropShadowEffect Color="{StaticResource AccentColor}"
+                                                  BlurRadius="14"
+                                                  ShadowDepth="0"
+                                                  Opacity="0.6" />
+                            </Border.Effect>
+                        </Border>
+                        <Border x:Name="Avatar"
+                                CornerRadius="16"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Avatar" Property="Opacity" Value="0.9" />
+                            <Setter TargetName="Glow" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Avatar" Property="Opacity" Value="0.8" />
+                            <Setter TargetName="Avatar" Property="Opacity" Value="0.85" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -600,28 +1147,59 @@
         <Setter Property="SelectionBrush" Value="{StaticResource AccentBrush}" />
         <Setter Property="SelectionOpacity" Value="0.35" />
         <Setter Property="FontSize" Value="12.5" />
-        <Setter Property="Padding" Value="9,6" />
+        <Setter Property="Padding" Value="11,6" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border x:Name="Root"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4"
-                            SnapsToDevicePixels="True">
-                        <ScrollViewer x:Name="PART_ContentHost"
-                                      Margin="{TemplateBinding Padding}"
-                                      VerticalAlignment="Center" />
-                    </Border>
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{StaticResource InputCornerRadius}"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center" />
+                        </Border>
+                        <Border x:Name="FocusRing"
+                                CornerRadius="{StaticResource InputCornerRadius}"
+                                BorderBrush="{StaticResource AccentRingStrongBrush}"
+                                BorderThickness="1.5"
+                                IsHitTestVisible="False"
+                                Opacity="0" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                            <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.5" />
                         </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="TextFocusStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="FocusRing"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.16">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="TextFocusStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -766,7 +1344,7 @@
                             Background="{StaticResource InputBackgroundBrush}"
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1"
-                            CornerRadius="4"
+                            CornerRadius="{StaticResource PanelCornerRadius}"
                             Padding="10,7">
                         <ContentPresenter />
                     </Border>
@@ -796,7 +1374,7 @@
                             Background="{StaticResource InputBackgroundBrush}"
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="1"
-                            CornerRadius="4"
+                            CornerRadius="{StaticResource PanelCornerRadius}"
                             Padding="11,8">
                         <ContentPresenter />
                     </Border>
@@ -825,7 +1403,7 @@
                     <Border x:Name="Box"
                             Width="17"
                             Height="17"
-                            CornerRadius="3"
+                            CornerRadius="6"
                             Background="{StaticResource InputBackgroundBrush}"
                             BorderBrush="#5C5C64"
                             BorderThickness="1"
@@ -837,7 +1415,12 @@
                               StrokeThickness="2.2"
                               Width="10"
                               Height="10"
-                              Visibility="Collapsed" />
+                              RenderTransformOrigin="0.5,0.5"
+                              Visibility="Collapsed">
+                            <Path.RenderTransform>
+                                <ScaleTransform x:Name="MarkScale" ScaleX="0.6" ScaleY="0.6" />
+                            </Path.RenderTransform>
+                        </Path>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -854,6 +1437,35 @@
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Box" Property="Opacity" Value="0.4" />
                         </Trigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                <Condition Binding="{Binding Source={x:Static infra:MotionSettings.Current}, Path=AnimationsEnabled}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <MultiDataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="CheckMarkStoryboard">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Mark"
+                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         From="0.5" To="1" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <BackEase EasingMode="EaseOut" Amplitude="0.4" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="Mark"
+                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         From="0.5" To="1" Duration="0:0:0.18">
+                                            <DoubleAnimation.EasingFunction>
+                                                <BackEase EasingMode="EaseOut" Amplitude="0.4" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiDataTrigger.EnterActions>
+                            <MultiDataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="CheckMarkStoryboard" />
+                            </MultiDataTrigger.ExitActions>
+                        </MultiDataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -872,12 +1484,12 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
                     <Grid ClipToBounds="True">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="3" />
-                        <Border x:Name="PART_Track" Background="Transparent" CornerRadius="3" />
+                        <Border Background="{TemplateBinding Background}" CornerRadius="99" />
+                        <Border x:Name="PART_Track" Background="Transparent" CornerRadius="99" />
                         <!-- Indeterminate sweep used while the real progress is unknown. -->
                         <Border x:Name="IndeterminateBand"
                                 Height="{TemplateBinding Height}"
-                                CornerRadius="3"
+                                CornerRadius="99"
                                 Visibility="Collapsed">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="-0.7,0.5" EndPoint="1.0,0.5">
@@ -890,7 +1502,7 @@
                         <Border x:Name="PART_Indicator"
                                 HorizontalAlignment="Left"
                                 Background="{TemplateBinding Foreground}"
-                                CornerRadius="3" />
+                                CornerRadius="99" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsIndeterminate" Value="True">
@@ -1002,7 +1614,7 @@
                     <Border Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4"
+                            CornerRadius="{StaticResource TooltipCornerRadius}"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter />
                     </Border>
@@ -1054,12 +1666,12 @@
                             Background="Transparent"
                             BorderBrush="Transparent"
                             BorderThickness="1"
-                            CornerRadius="4"
+                            CornerRadius="{StaticResource PanelCornerRadius}"
                             Padding="1">
                         <Grid>
                             <Border x:Name="SelectedLayer"
                                     Background="{StaticResource NavSelectedSurfaceBrush}"
-                                    CornerRadius="4"
+                                    CornerRadius="{StaticResource PanelCornerRadius}"
                                     Opacity="0" />
                             <ContentPresenter />
                         </Grid>
@@ -1081,7 +1693,7 @@
         <Setter Property="Width" Value="230" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Margin" Value="0,0,10,10" />
-        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
         <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
         <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
@@ -1102,7 +1714,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4"
+                            CornerRadius="{StaticResource PanelCornerRadius}"
                             Padding="{TemplateBinding Padding}"
                             SnapsToDevicePixels="True">
                         <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
@@ -1122,7 +1734,7 @@
     </Style>
 
     <Style x:Key="MediaCard" TargetType="Border">
-        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -1149,7 +1761,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="6"
+                            CornerRadius="{StaticResource PanelCornerRadius}"
                             Padding="{TemplateBinding Padding}"
                             Margin="6">
                         <Border.Effect>
@@ -1174,7 +1786,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
-                    <Border x:Name="Root" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="{StaticResource ChipCornerRadius}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"
                                           VerticalAlignment="Center" />
                     </Border>

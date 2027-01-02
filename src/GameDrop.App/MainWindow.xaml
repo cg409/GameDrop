@@ -21,7 +21,7 @@
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="0"
                             ResizeBorderThickness="6"
-                            CornerRadius="0"
+                            CornerRadius="18"
                             GlassFrameThickness="0"
                             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
@@ -76,8 +76,8 @@
                     <Border Background="{StaticResource TopBarChipSurfaceBrush}"
                             BorderBrush="{StaticResource TopBarChipBorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="11"
-                            Padding="10,3"
+                            CornerRadius="{StaticResource ChipCornerRadius}"
+                            Padding="11,3"
                             VerticalAlignment="Center"
                             ToolTip="Current transfer activity">
                         <StackPanel Orientation="Horizontal">
@@ -210,8 +210,8 @@
                      GitHub release is available, and dismissed for this session. -->
                 <Border Grid.Row="0"
                         Margin="24,10,24,0"
-                        Padding="12,8,8,8"
-                        CornerRadius="6"
+                        Padding="13,8,8,8"
+                        CornerRadius="{StaticResource PanelCornerRadius}"
                         Background="{StaticResource AccentSurfaceBrush}"
                         BorderBrush="{StaticResource AccentBorderBrush}"
                         BorderThickness="1"
@@ -292,8 +292,8 @@
                     VerticalAlignment="Bottom"
                     MaxWidth="470"
                     Margin="0,0,28,24"
-                    Padding="12,10"
-                    CornerRadius="6"
+                    Padding="13,11"
+                    CornerRadius="{StaticResource NotificationCornerRadius}"
                     BorderThickness="1"
                     Panel.ZIndex="20"
                     Opacity="0"
@@ -301,6 +301,10 @@
                     Background="{Binding Notifications.Kind, Converter={StaticResource ToneSurface}}"
                     BorderBrush="{Binding Notifications.Kind, Converter={StaticResource ToneBrush}}"
                     Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="24" ShadowDepth="6" Direction="270"
+                                      Color="#000000" Opacity="0.48" />
+                </Border.Effect>
                 <Border.RenderTransform>
                     <TranslateTransform x:Name="NotificationToastSlide" Y="0" />
                 </Border.RenderTransform>

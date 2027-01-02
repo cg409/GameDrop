@@ -19,7 +19,7 @@
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="0"
                             ResizeBorderThickness="0"
-                            CornerRadius="0"
+                            CornerRadius="18"
                             GlassFrameThickness="0"
                             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
@@ -49,7 +49,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="4"
+                                CornerRadius="{StaticResource InputCornerRadius}"
                                 SnapsToDevicePixels="True">
                             <ScrollViewer x:Name="PART_ContentHost"
                                           Margin="{TemplateBinding Padding}"
@@ -75,7 +75,7 @@
             Background="{StaticResource SurfaceBrush}"
             BorderBrush="{StaticResource DialogBorderBrush}"
             BorderThickness="1"
-            CornerRadius="0"
+            CornerRadius="{StaticResource DialogCornerRadius}"
             Padding="24,20,24,18"
             RenderTransformOrigin="0.5,0.5">
         <Border.Effect>
@@ -93,7 +93,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Border Width="38" Height="38" CornerRadius="8"
+                <Border Width="38" Height="38" CornerRadius="{StaticResource PanelCornerRadius}"
                         Background="{StaticResource AccentSurfaceBrush}"
                         BorderBrush="{StaticResource AccentBorderBrush}"
                         BorderThickness="1"
